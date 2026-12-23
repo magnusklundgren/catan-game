@@ -5,12 +5,11 @@
   "main": "src/main.ts",
   "scripts": {
     "build": "tsc",
-    "start": "npm run build && live-server ./src"
+    "start": "npm run build && vite ./src"
   },
-  "dependencies": {},
   "devDependencies": {
     "typescript": "^4.0.0",
-    "live-server": "^1.2.1"
+    "vite": "^8.4.5"
   },
   "author": "",
   "license": "ISC"
