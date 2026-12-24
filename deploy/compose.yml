@@ -1,0 +1,45 @@
+name: holm
+
+services:
+  game:
+    build:
+      context: ./app
+      dockerfile: deploy/Dockerfile
+    container_name: holm
+    # No network at all: it can't reach the internet, the home network or home1 itself.
+    network_mode: none
+    volumes:
+      - ./data:/data
+      - ./run:/run/holm
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 100
+    logging:
+      options: { max-size: 5m, max-file: "3" }
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get({socketPath:'/run/holm/holm.sock',path:'/healthz'},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+    restart: unless-stopped
+
+  # Puts the game on the internet. Never starts by itself: docker compose --profile online up -d
+  tunnel:
+    profiles: [online]
+    image: cloudflare/cloudflared:latest
+    container_name: holm-tunnel
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN:-}
+    volumes:
+      - ./run:/run/holm:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    depends_on:
+      - game
+    restart: unless-stopped

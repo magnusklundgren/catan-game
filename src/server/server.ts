@@ -22,6 +22,9 @@ const newCode = () => Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABE
 const BURST = 40;
 const PER_SECOND = 15;
 const ROOMS_PER_HOUR = 30;
+const MAX_SOCKETS = 200;
+/** The page may only load and talk to its own server, and no other site may put it in a frame. */
+const POLICY = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
 /** Rooms live in one JSON file each and are read back when someone opens the link. */
 class Rooms {
@@ -87,6 +90,7 @@ export async function createServer(options: ServerOptions) {
   const server = http.createServer((req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
+    if (!options.dev) res.setHeader('Content-Security-Policy', POLICY);
     const url = (req.url ?? '/').split('?')[0];
     const json = (status: number, body: unknown) => {
       res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -127,6 +131,7 @@ export async function createServer(options: ServerOptions) {
       if (!options.dev) socket.destroy();
       return;
     }
+    if (sockets.clients.size >= MAX_SOCKETS) return socket.destroy();
     // Only our own page may connect, not a script on some other site.
     const { origin, host } = req.headers;
     const forwarded = req.headers['x-forwarded-host'];
@@ -209,6 +214,15 @@ export async function createServer(options: ServerOptions) {
     server,
     listen: (port: number, host?: string) => new Promise<number>((resolve) => {
       server.listen(port, host, () => resolve((server.address() as { port: number }).port));
+    }),
+    /** For hosting without any network: whatever stands in front connects through this file. */
+    listenOnFile: (file: string) => new Promise<void>((resolve) => {
+      // Left behind if the last run was killed.
+      fs.rmSync(file, { force: true });
+      server.listen(file, () => {
+        fs.chmodSync(file, 0o666);
+        resolve();
+      });
     }),
     close: async () => {
       clearInterval(beat);

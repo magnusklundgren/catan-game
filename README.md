@@ -20,7 +20,19 @@ Press "New game" and send the link to the others. There are no accounts: your se
 | --- | --- | --- |
 | `PORT` | Port to listen on | `3000` |
 | `HOST` | Address to listen on. `localhost` keeps it on this machine | everywhere |
+| `SOCKET` | Listen on this socket file instead of a port | off |
 | `DATA_DIR` | Where games are saved, one file each | `data` |
+
+## Host it
+
+`deploy/` runs it on `home1` in Docker. The game has no network of its own: it only listens on a socket file.
+
+```sh
+deploy/update.sh                                              # send the latest commit and restart; games are kept
+ssh -N -L 3000:/home/magnus/holm/run/holm.sock home1tailscale # then open http://localhost:3000
+```
+
+The `tunnel` service is what would put it online. It only starts with `--profile online` and a token in `~/holm/.env`.
 
 ## Work on it
 
