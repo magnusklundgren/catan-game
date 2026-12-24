@@ -97,3 +97,14 @@ it('cuts off someone who floods it', async () => {
   for (let i = 0; i < 100; i++) ws.send('{"t":"do"}');
   expect(await new Promise((r) => ws.on('close', r))).toBe(1008);
 });
+
+it('says it is busy only while someone is playing', async () => {
+  const busy = async () => ((await (await fetch(`http://127.0.0.1:${port}/busy`)).json()) as { busy: boolean }).busy;
+  const c = new Client(await create(), 'b'.repeat(30));
+  await until(() => c.room);
+  expect(await c.do({ type: 'join', name: 'Bo' })).toBeNull();
+  expect(await busy()).toBe(true);
+  c.close();
+  for (let i = 0; i < 100 && (await busy()); i++) await new Promise((r) => setTimeout(r, 10));
+  expect(await busy()).toBe(false);
+});

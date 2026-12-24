@@ -12,6 +12,13 @@ function myToken(): string {
   return token;
 }
 
+/** After an update the server may speak differently, so an old page reloads itself. Your seat is kept. */
+async function reloadIfOld() {
+  const mine = document.querySelector<HTMLScriptElement>('script[type=module][src]')?.src;
+  const page = await fetch('/', { cache: 'no-store' }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
+  if (mine && page?.includes('<div id="root">') && !page.includes(new URL(mine).pathname)) location.reload();
+}
+
 export interface Connection {
   room: RoomView | null;
   online: boolean;
@@ -34,12 +41,17 @@ export function useConnection(code: string): Connection {
   useEffect(() => {
     let stopped = false;
     let tries = 0;
+    let before = false;
     let retry: ReturnType<typeof setTimeout>;
     let board: Board | null = null;
     const open = () => {
       const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
       socket.current = ws;
-      ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', code, token: myToken() }));
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ t: 'hello', code, token: myToken() }));
+        if (before) void reloadIfOld();
+        before = true;
+      };
       ws.onmessage = (event) => {
         const message = JSON.parse(event.data as string) as FromServer;
         if (message.t === 'done') {

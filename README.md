@@ -34,6 +34,12 @@ ssh -N -L 3000:/home/magnus/sheepville/run/sheepville.sock home1tailscale # then
 
 `web` is a small nginx that passes traffic to that file. `tunnel` is what puts it online, with the service `http://holm-web:8080` set in Cloudflare (the old name still works, and so does `sheepville-web`). It only starts with `--profile online` and a token in `~/sheepville/.env`.
 
+### Publishing
+
+A push to `main` runs the type check, tests and build on GitHub, and stores the finished version in GitHub's package registry. `deploy/autoupdate.sh` runs every five minutes on `home1`. It fetches a new version, waits until nobody has made a move for 15 minutes, installs it, and goes back to the previous one if it doesn't start. It writes what it did to `~/sheepville/update.log`.
+
+GitHub has no access to `home1`. Changes in `deploy/` don't publish themselves: run `deploy/update.sh` for those.
+
 `deploy/backup.sh` runs every night on `home1` and keeps 14 days of saved games in `~/backups/sheepville`.
 
 ## Work on it

@@ -23,6 +23,8 @@ const BURST = 40;
 const PER_SECOND = 15;
 const ROOMS_PER_HOUR = 30;
 const MAX_SOCKETS = 200;
+/** Someone did something this recently, so an update should wait. */
+const PLAYING_MS = 15 * 60_000;
 /** The page may only load and talk to its own server, and no other site may put it in a frame. */
 const POLICY = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
@@ -85,6 +87,7 @@ export async function createServer(options: ServerOptions) {
   const log = options.log ?? ((m, e) => console.error(m, e ?? ''));
   const rooms = new Rooms(path.join(options.dataDir, 'rooms'), { log, ...options.room });
   let created: number[] = [];
+  let lastMove = -Infinity;
 
   let site: (req: http.IncomingMessage, res: http.ServerResponse, next: () => void) => void;
   const server = http.createServer((req, res) => {
@@ -97,6 +100,7 @@ export async function createServer(options: ServerOptions) {
       res.end(JSON.stringify(body));
     };
     if (url === '/healthz') return json(200, { ok: true });
+    if (url === '/busy') return json(200, { busy: sockets.clients.size > 0 && Date.now() - lastMove < PLAYING_MS });
     if (url === '/api/rooms') {
       if (req.method !== 'POST') return json(405, { error: 'method' });
       // A form on another site can't send this header.
@@ -188,6 +192,7 @@ export async function createServer(options: ServerOptions) {
         room.connect(token);
         show();
       } else if (message?.t === 'do' && room && message.command && typeof message.command === 'object') {
+        lastMove = Date.now();
         send({ t: 'done', id: Number(message.id), error: room.command(token, message.command) });
       }
     });
