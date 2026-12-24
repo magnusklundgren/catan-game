@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { LEVELS } from '../shared/bot.ts';
 import { MAX_NAME, MAX_SEATS, MIN_SEATS, PACE, TARGETS, type Command, type Pace, type RoomView } from '../shared/protocol.ts';
 import { Icon, Mark } from './bits.tsx';
@@ -35,10 +35,21 @@ export function Invite() {
   const w = useWords();
   const [copied, setCopied] = useState(false);
   const link = location.origin + location.pathname;
+  const field = useRef<HTMLInputElement>(null);
+  const copy = async () => {
+    // Browsers only offer the clipboard on https and localhost, so fall back to the old way at home.
+    if (navigator.clipboard) await navigator.clipboard.writeText(link).catch(() => {});
+    else {
+      field.current?.select();
+      document.execCommand('copy');
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
   return (
     <div className="invite">
-      <input readOnly value={link} aria-label={w.invite} onFocus={(e) => e.target.select()} />
-      <button className="quiet" onClick={() => void navigator.clipboard?.writeText(link).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); })}>
+      <input ref={field} readOnly value={link} aria-label={w.invite} onFocus={(e) => e.target.select()} />
+      <button className="quiet" onClick={() => void copy()}>
         {copied ? w.copied : w.copy}
       </button>
     </div>
