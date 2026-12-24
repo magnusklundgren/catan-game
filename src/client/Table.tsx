@@ -290,7 +290,8 @@ export function TableScreen({ room, connection, toggle }: { room: RoomView; conn
 
   // Leave build mode when it no longer makes sense.
   useEffect(() => { if (!building) setMode(null); }, [building]);
-  useEffect(() => { if (phase !== 'main') setPanel((p) => (p === 'trade' ? null : p)); }, [phase]);
+  const offered = !!game?.offers.length;
+  useEffect(() => { if (phase !== 'main' || offered) setPanel((p) => (p === 'trade' ? null : p)); }, [phase, offered]);
   useEffect(() => { if (phase === 'over') setPanel('result'); }, [phase]);
 
   // Tell you what you drew.
@@ -363,7 +364,7 @@ export function TableScreen({ room, connection, toggle }: { room: RoomView; conn
   keys.current = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || (e.target as HTMLElement).closest?.('input, [role=dialog]')) return;
     const run = ({
-      r: () => canRoll && act({ type: 'roll' }), e: () => canEnd && act({ type: 'end' }), t: () => canTrade && toggleTrade(),
+      r: () => canRoll && act({ type: 'roll' }), e: () => canEnd && act({ type: 'end' }), t: () => canTrade && !offered && toggleTrade(),
       p: () => canPause && !paused && send({ type: 'pause' }), v: () => setAbove(!above), escape: () => (mode ? setMode(null) : setPanel(null)),
       1: () => build('road'), 2: () => build('cabin'), 3: () => build('town'), 4: () => build('card'),
     } as Record<string, () => unknown>)[e.key.toLowerCase()];
@@ -456,7 +457,7 @@ export function TableScreen({ room, connection, toggle }: { room: RoomView; conn
                           <b>{b === 'card' ? w.buyCard : w.build[b]}</b><Goods hand={COST[b]} size={15} />
                         </button>
                       ))}
-                      <button className="build" disabled={!canTrade || !total(mine.hand)} aria-pressed={panel === 'trade'} onClick={toggleTrade}><span><Icon name="trade" size={22} /></span><b>{w.trade}</b></button>
+                      <button className="build" disabled={!canTrade || offered || !total(mine.hand)} aria-pressed={panel === 'trade'} onClick={toggleTrade}><span><Icon name="trade" size={22} /></span><b>{w.trade}</b></button>
                       <button className="build end" disabled={!canEnd} onClick={() => void act({ type: 'end' })}><span><Icon name="end" size={22} /></span><b>{phase === 'extra' ? w.done : w.end}</b></button>
                     </>}
                 </div>

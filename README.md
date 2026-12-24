@@ -31,11 +31,12 @@ npm test
 npm run typecheck
 ```
 
-These need Playwright's Chromium, and the first two need `npm run build` first:
+These need Playwright's Chromium (except the last), and the first three need `npm run build` first:
 
 ```sh
 node scripts/evening.ts <folder>  # plays an evening in two browsers, with photos
 node scripts/late.ts <folder>     # late game, every sheet, and the end
+node scripts/deal.ts <folder>     # two people trade, steal, pause and survive a server restart
 node scripts/shots.ts <folder>    # pictures of every model
 node scripts/speed.ts             # time per frame
 node scripts/duel.ts              # how strong the bots are against each other
