@@ -7,7 +7,7 @@ RUN npm run build && npm prune --omit=dev --no-audit --no-fund
 
 FROM node:26-alpine
 WORKDIR /app
-ENV NODE_ENV=production DATA_DIR=/data SOCKET=/run/holm/holm.sock
+ENV NODE_ENV=production DATA_DIR=/data SOCKET=/run/sheepville/sheepville.sock
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist

@@ -7,7 +7,7 @@ import { createServer } from '../src/server/server.ts';
 
 const [folder = 'shots', turns = '6'] = process.argv.slice(2);
 mkdirSync(folder, { recursive: true });
-const dataDir = mkdtempSync(join(tmpdir(), 'holm-evening-'));
+const dataDir = mkdtempSync(join(tmpdir(), 'sheepville-evening-'));
 const app = await createServer({ dataDir, distDir: 'dist' } as Parameters<typeof createServer>[0]);
 const server = ('server' in app ? app.server : app) as import('node:http').Server;
 await new Promise<void>((r) => server.listen(5197, '127.0.0.1', r));
@@ -57,9 +57,9 @@ try {
   await desk.locator('.topbar').waitFor();
   await desk.waitForTimeout(2500);
 
-  type Holm = { holm: { scene: { stage: { content: { children: unknown[] } }; choice: { kind: 'corner' | 'edge' | 'tile'; ids: number[] } | null; where: (k: string, id: number) => { x: number; y: number } } } };
+  type Sheepville = { sheepville: { scene: { stage: { content: { children: unknown[] } }; choice: { kind: 'corner' | 'edge' | 'tile'; ids: number[] } | null; where: (k: string, id: number) => { x: number; y: number } } } };
   const spot = (page: Page) => page.evaluate(() => {
-    const { scene } = (window as unknown as Holm).holm;
+    const { scene } = (window as unknown as Sheepville).sheepville;
     const c = scene.choice;
     return c && c.ids.length ? scene.where(c.kind, c.ids[Math.floor(c.ids.length / 2)]) : null;
   });
@@ -121,8 +121,8 @@ try {
         await page.waitForTimeout(500);
         await once(page, who, 'rolling');
         if (!seen.has(who + 'flying')) {
-          for (let i = 0; i < 25 && !(await page.evaluate(() => (window as unknown as Holm).holm.scene.stage.content.children.length > 2)); i++) await page.waitForTimeout(60);
-          if (await page.evaluate(() => (window as unknown as Holm).holm.scene.stage.content.children.length > 2)) {
+          for (let i = 0; i < 25 && !(await page.evaluate(() => (window as unknown as Sheepville).sheepville.scene.stage.content.children.length > 2)); i++) await page.waitForTimeout(60);
+          if (await page.evaluate(() => (window as unknown as Sheepville).sheepville.scene.stage.content.children.length > 2)) {
             await page.waitForTimeout(350);
             await once(page, who, 'flying');
           }

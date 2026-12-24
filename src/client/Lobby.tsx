@@ -8,17 +8,17 @@ interface Props { room: RoomView; send: (c: Command) => Promise<string | null>; 
 
 function Name({ room, send }: Props) {
   const w = useWords();
-  const [name, setName] = useState(localStorage.getItem('holm-name') ?? '');
+  const [name, setName] = useState(localStorage.getItem('sheepville-name') ?? '');
   const [error, setError] = useState<string | null>(null);
   const join = async (e: FormEvent) => {
     e.preventDefault();
     const problem = await send({ type: 'join', name });
     setError(problem);
-    if (!problem) localStorage.setItem('holm-name', name.trim());
+    if (!problem) localStorage.setItem('sheepville-name', name.trim());
   };
   return (
     <main className="card">
-      <h1>Holm</h1>
+      <h1>Sheepville</h1>
       {room.members.length > 0 && <p className="who">{room.members.map((m) => m.name).join(', ')}</p>}
       <form onSubmit={(e) => void join(e)}>
         <label htmlFor="name">{w.joinAs}</label>
@@ -80,7 +80,7 @@ export function Lobby({ room, send, toggle }: Props) {
     <div className="front">
       <button className="corner chip" onClick={toggle}>{w.language}</button>
       <main className="card lobby">
-        <h1>Holm</h1>
+        <h1>Sheepville</h1>
         <div className="halves">
         <div>
         <section><h2>{w.invite}</h2><Invite /></section>

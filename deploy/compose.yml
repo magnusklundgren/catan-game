@@ -1,16 +1,16 @@
-name: holm
+name: sheepville
 
 services:
   game:
     build:
       context: ./app
       dockerfile: deploy/Dockerfile
-    container_name: holm
+    container_name: sheepville
     # No network at all: it can't reach the internet, the home network or home1 itself.
     network_mode: none
     volumes:
       - ./data:/data
-      - ./run:/run/holm
+      - ./run:/run/sheepville
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -20,7 +20,7 @@ services:
     logging:
       options: { max-size: 5m, max-file: "3" }
     healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get({socketPath:'/run/holm/holm.sock',path:'/healthz'},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      test: ["CMD", "node", "-e", "require('http').get({socketPath:'/run/sheepville/sheepville.sock',path:'/healthz'},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
       interval: 30s
       timeout: 5s
       start_period: 10s
@@ -29,12 +29,15 @@ services:
   # The only door to the game. Its network has no way out, and no port is opened on home1.
   web:
     image: nginx:alpine
-    container_name: holm-web
+    container_name: sheepville-web
     user: "101:101"
-    networks: [inside]
+    networks:
+      inside:
+        # The address set in Cloudflare, from when the game was called Holm.
+        aliases: [holm-web]
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./run:/run/holm:ro
+      - ./run:/run/sheepville:ro
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
@@ -56,7 +59,7 @@ services:
   tunnel:
     profiles: [online]
     image: cloudflare/cloudflared:latest
-    container_name: holm-tunnel
+    container_name: sheepville-tunnel
     command: tunnel --no-autoupdate run
     environment:
       - TUNNEL_TOKEN=${TUNNEL_TOKEN:-}

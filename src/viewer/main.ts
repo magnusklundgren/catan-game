@@ -229,7 +229,7 @@ function draw() {
   document.documentElement.lang = lang;
   const header = document.createElement('header');
   const title = document.createElement('div');
-  title.innerHTML = '<h1>Holm</h1><p class="about"></p>';
+  title.innerHTML = '<h1>Sheepville</h1><p class="about"></p>';
   title.querySelector('p')!.textContent = w.about[tab];
   header.append(title, bar('div', ...(['da', 'en'] as const).map((l) => button(l === 'da' ? 'Dansk' : 'English', () => { lang = l; draw(); }, l === lang))));
   const actions: HTMLElement[] = [];
@@ -246,4 +246,4 @@ function draw() {
 
 show();
 const shownAt = stage.time.value;
-Object.assign(window, { holm: { stage, settled: () => !drops.length && stage.time.value - shownAt > 1.2, info: () => ({ ...stage.renderer.info.render, fps: Math.round(stage.fps) }), roll: (a: number, b: number) => dice?.roll(a, b, stage.time.value) } });
+Object.assign(window, { sheepville: { stage, settled: () => !drops.length && stage.time.value - shownAt > 1.2, info: () => ({ ...stage.renderer.info.render, fps: Math.round(stage.fps) }), roll: (a: number, b: number) => dice?.roll(a, b, stage.time.value) } });

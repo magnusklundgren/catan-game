@@ -6,8 +6,8 @@ import WebSocket from 'ws';
 import { createServer } from '../src/server/server.ts';
 import type { Command, FromServer, RoomView } from '../src/shared/protocol.ts';
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'holm-'));
-fs.writeFileSync(path.join(dir, 'index.html'), '<p>Holm</p>');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sheepville-'));
+fs.writeFileSync(path.join(dir, 'index.html'), '<p>Sheepville</p>');
 let app: Awaited<ReturnType<typeof createServer>>;
 let port: number;
 const boot = async () => {
@@ -52,7 +52,7 @@ const until = async (test: () => unknown) => {
   for (let i = 0; i < 400 && !test(); i++) await new Promise((r) => setTimeout(r, 5));
   expect(test()).toBeTruthy();
 };
-const create = async () => ((await (await fetch(`http://127.0.0.1:${port}/api/rooms`, { method: 'POST', headers: { 'x-holm': '1' } })).json()) as { code: string }).code;
+const create = async () => ((await (await fetch(`http://127.0.0.1:${port}/api/rooms`, { method: 'POST', headers: { 'x-sheepville': '1' } })).json()) as { code: string }).code;
 
 it('opens a room, plays, restarts and carries on in the same seat', async () => {
   const code = await create();
@@ -87,7 +87,7 @@ it('turns away other sites, unknown rooms and paths out of the data folder', asy
     await new Promise((resolve) => foreign.on('error', resolve));
   }
   const page = await fetch(`http://127.0.0.1:${port}/r/abcdefgh`);
-  expect(await page.text()).toContain('Holm');
+  expect(await page.text()).toContain('Sheepville');
   const file = await (await fetch(`http://127.0.0.1:${port}/rooms/`)).text();
   expect(file).not.toContain('token');
 });

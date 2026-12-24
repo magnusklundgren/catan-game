@@ -1,11 +1,11 @@
 // Small sounds made on the spot, so there are no audio files.
 let context: AudioContext | null = null;
-let muted = localStorage.getItem('holm-muted') === '1';
+let muted = localStorage.getItem('sheepville-muted') === '1';
 
 export const isMuted = () => muted;
 export function setMuted(value: boolean) {
   muted = value;
-  localStorage.setItem('holm-muted', value ? '1' : '0');
+  localStorage.setItem('sheepville-muted', value ? '1' : '0');
 }
 // Browsers only allow sound after a click or key press.
 for (const type of ['pointerdown', 'keydown']) {

@@ -11,7 +11,7 @@ import { seeded } from '../src/shared/random.ts';
 
 const [folder = 'shots'] = process.argv.slice(2);
 mkdirSync(folder, { recursive: true });
-const dataDir = mkdtempSync(join(tmpdir(), 'holm-deal-'));
+const dataDir = mkdtempSync(join(tmpdir(), 'sheepville-deal-'));
 mkdirSync(join(dataDir, 'rooms'));
 const random = seeded(8);
 const g: Game = newGame({ players: 3 }, random);
@@ -44,8 +44,8 @@ const browser = await chromium.launch({ channel: 'chromium', args: ['--enable-gp
 const visit = async (i: number, options: Parameters<typeof browser.newContext>[0]) => {
   const context = await browser.newContext(options);
   await context.addInitScript(([t]) => {
-    localStorage.setItem('holm-token', t);
-    localStorage.setItem('holm-lang', 'en');
+    localStorage.setItem('sheepville-token', t);
+    localStorage.setItem('sheepville-lang', 'en');
   }, [token(i)]);
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
@@ -88,7 +88,7 @@ try {
   const board = g.board;
   const home = Object.entries(g.homes).find(([, h]) => h.seat === 1)!;
   const target = board.tiles.findIndex((t, i) => i !== g.fog && t.corners.includes(Number(home[0])));
-  const at = await magnus.evaluate((id) => (window as any).holm.scene.where('tile', id), target);
+  const at = await magnus.evaluate((id) => (window as any).sheepville.scene.where('tile', id), target);
   await magnus.mouse.move(at.x, at.y);
   await magnus.waitForTimeout(500);
   await magnus.screenshot({ path: `${folder}/fog-desk.png` });

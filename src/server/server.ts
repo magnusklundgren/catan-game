@@ -100,7 +100,7 @@ export async function createServer(options: ServerOptions) {
     if (url === '/api/rooms') {
       if (req.method !== 'POST') return json(405, { error: 'method' });
       // A form on another site can't send this header.
-      if (req.headers['x-holm'] !== '1') return json(403, { error: 'forbidden' });
+      if (req.headers['x-sheepville'] !== '1') return json(403, { error: 'forbidden' });
       created = created.filter((t) => t > Date.now() - 3_600_000);
       if (created.length >= ROOMS_PER_HOUR) return json(429, { error: 'too-many' });
       created.push(Date.now());

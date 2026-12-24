@@ -12,7 +12,7 @@ import { seeded } from '../src/shared/random.ts';
 
 const [folder = 'shots'] = process.argv.slice(2);
 mkdirSync(folder, { recursive: true });
-const dataDir = mkdtempSync(join(tmpdir(), 'holm-late-'));
+const dataDir = mkdtempSync(join(tmpdir(), 'sheepville-late-'));
 mkdirSync(join(dataDir, 'rooms'));
 const token = 'a'.repeat(48);
 const names = ['Magnus', 'Freja', 'Bjørn', 'Tove', 'Sten', 'Alma'];
@@ -70,8 +70,8 @@ const sizes = {
 const visit = async (who: keyof typeof sizes, code: string, lang: string) => {
   const context = await browser.newContext(sizes[who]);
   await context.addInitScript(([t, l]) => {
-    localStorage.setItem('holm-token', t);
-    localStorage.setItem('holm-lang', l);
+    localStorage.setItem('sheepville-token', t);
+    localStorage.setItem('sheepville-lang', l);
   }, [token, lang]);
   const page = await context.newPage();
   page.setDefaultTimeout(8000);

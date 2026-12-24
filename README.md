@@ -1,4 +1,4 @@
-# Holm
+# Sheepville
 
 A trading and building game for 3 to 6 friends, set on a Nordic archipelago. It is made for Discord evenings: anyone can pause, and the game carries on exactly where you left it.
 
@@ -29,12 +29,12 @@ Press "New game" and send the link to the others. There are no accounts: your se
 
 ```sh
 deploy/update.sh                                              # send the latest commit and restart; games are kept
-ssh -N -L 3000:/home/magnus/holm/run/holm.sock home1tailscale # then open http://localhost:3000
+ssh -N -L 3000:/home/magnus/sheepville/run/sheepville.sock home1tailscale # then open http://localhost:3000
 ```
 
-`web` is a small nginx that passes traffic to that file. `tunnel` is what puts it online, with the service `http://holm-web:8080` set in Cloudflare. It only starts with `--profile online` and a token in `~/holm/.env`.
+`web` is a small nginx that passes traffic to that file. `tunnel` is what puts it online, with the service `http://holm-web:8080` set in Cloudflare (the old name still works, and so does `sheepville-web`). It only starts with `--profile online` and a token in `~/sheepville/.env`.
 
-`deploy/backup.sh` runs every night on `home1` and keeps 14 days of saved games in `~/backups/holm`.
+`deploy/backup.sh` runs every night on `home1` and keeps 14 days of saved games in `~/backups/sheepville`.
 
 ## Work on it
 

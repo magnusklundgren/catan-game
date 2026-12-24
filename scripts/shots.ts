@@ -16,9 +16,9 @@ await Promise.all(sizes.flatMap(([name, width, height]) => tabs.map(async (tab) 
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) console.log(name, tab, m.text().slice(0, 600)); });
   page.on('pageerror', (e) => console.log(name, tab, 'PAGE ERROR', e.message));
   await page.goto(`http://localhost:5199/models.html?tab=${tab.replace('-', '&')}${tab.includes('lang') ? '' : '&lang=en'}`);
-  await page.waitForFunction('window.holm?.settled()', null, { timeout: 60000 });
-  if (tab.includes('low')) await page.evaluate("window.holm.stage.view(0.8, 1.08, 17, undefined, false)");
-  if (tab.includes('roll')) await page.evaluate("void window.holm.roll(6, 2)");
+  await page.waitForFunction('window.sheepville?.settled()', null, { timeout: 60000 });
+  if (tab.includes('low')) await page.evaluate("window.sheepville.stage.view(0.8, 1.08, 17, undefined, false)");
+  if (tab.includes('roll')) await page.evaluate("void window.sheepville.roll(6, 2)");
   if (tab.includes('-')) await page.waitForTimeout(500);
   await page.screenshot({ path: `${folder}/${name}-${tab}.png` });
   await page.close();

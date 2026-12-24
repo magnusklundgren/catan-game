@@ -233,7 +233,7 @@ export function TableScreen({ room, connection, toggle }: { room: RoomView; conn
       if (off || !stageHost.current) return;
       made = new Scene(stageHost.current);
       setScene(made);
-      Object.assign(window, { holm: { scene: made } });
+      Object.assign(window, { sheepville: { scene: made } });
     });
     return () => {
       off = true;
@@ -310,8 +310,8 @@ export function TableScreen({ room, connection, toggle }: { room: RoomView; conn
   }, [game]);
 
   useEffect(() => {
-    document.title = myTurn && !paused ? `● ${w.s.yourTurn} | Holm` : paused ? `${w.paused} | Holm` : 'Holm';
-    return () => void (document.title = 'Holm');
+    document.title = myTurn && !paused ? `● ${w.s.yourTurn} | Sheepville` : paused ? `${w.paused} | Sheepville` : 'Sheepville';
+    return () => void (document.title = 'Sheepville');
   }, [myTurn, paused, w]);
 
   /* What can be pointed at right now. */

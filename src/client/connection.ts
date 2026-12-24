@@ -4,10 +4,10 @@ import type { Command, FromServer, RoomView } from '../shared/protocol.ts';
 
 /** A secret this browser keeps. It is what makes your seat yours. */
 function myToken(): string {
-  let token = localStorage.getItem('holm-token');
+  let token = localStorage.getItem('sheepville-token');
   if (!token) {
     token = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');
-    localStorage.setItem('holm-token', token);
+    localStorage.setItem('sheepville-token', token);
   }
   return token;
 }

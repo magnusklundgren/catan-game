@@ -1,4 +1,4 @@
-// The rules of Holm. No network, clock or graphics: an action goes in, the state
+// The rules of Sheepville. No network, clock or graphics: an action goes in, the state
 // changes or `Reject` is thrown. The state is plain JSON, so it can be saved as it is.
 import { layoutFor, makeBoard, RESOURCES, type Board, type Resource } from './board.ts';
 import { shuffled, type Random } from './random.ts';

@@ -1,3 +1,4 @@
+import './oldName.ts';
 import '@fontsource-variable/outfit';
 import { useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -16,7 +17,7 @@ function Front({ toggle }: { toggle: () => void }) {
   const create = async () => {
     setBusy(true);
     try {
-      const answer = await fetch('/api/rooms', { method: 'POST', headers: { 'x-holm': '1' } });
+      const answer = await fetch('/api/rooms', { method: 'POST', headers: { 'x-sheepville': '1' } });
       if (!answer.ok) throw new Error(String(answer.status));
       location.href = `/r/${((await answer.json()) as { code: string }).code}`;
     } catch {
@@ -35,7 +36,7 @@ function Front({ toggle }: { toggle: () => void }) {
     <div className="front">
       <button className="corner chip" onClick={toggle}>{w.language}</button>
       <main className="card">
-        <h1>Holm</h1>
+        <h1>Sheepville</h1>
         <p>{w.tagline}</p>
         <button className="primary big" onClick={() => void create()} disabled={busy}>{w.newGame}</button>
         <form onSubmit={open}>
@@ -53,7 +54,7 @@ function RoomScreen({ code, toggle }: { code: string; toggle: () => void }) {
   const connection = useConnection(code);
   const { room, online, gone } = connection;
   if (gone) {
-    return <div className="front"><Backdrop /><main className="card"><h1>Holm</h1><p>{w.noRoom}</p><a className="primary big" href="/">{w.home}</a></main></div>;
+    return <div className="front"><Backdrop /><main className="card"><h1>Sheepville</h1><p>{w.noRoom}</p><a className="primary big" href="/">{w.home}</a></main></div>;
   }
   if (!room) return <div className="front"><p className="chip">{w.connecting}</p></div>;
   return (
@@ -72,7 +73,7 @@ function App() {
   const code = location.pathname.match(/^\/r\/([a-z0-9]+)\/?$/)?.[1];
   useEffect(() => {
     document.documentElement.lang = lang;
-    localStorage.setItem('holm-lang', lang);
+    localStorage.setItem('sheepville-lang', lang);
   }, [lang]);
   return (
     <Language.Provider value={lang}>

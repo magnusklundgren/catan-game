@@ -121,6 +121,6 @@ export const words: Record<Lang, Words> = { en, da };
 export const Language = createContext<Lang>('en');
 export const useWords = (): Words => words[useContext(Language)];
 export const firstLang = (): Lang => {
-  const kept = localStorage.getItem('holm-lang');
+  const kept = localStorage.getItem('sheepville-lang');
   return kept === 'da' || kept === 'en' ? kept : navigator.language.startsWith('da') ? 'da' : 'en';
 };
