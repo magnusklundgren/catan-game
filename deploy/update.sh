@@ -11,8 +11,10 @@ git archive HEAD | ssh "$server" '
   rm -rf ~/holm/app
   mv ~/holm/app.new ~/holm/app
   cp ~/holm/app/deploy/compose.yml ~/holm/compose.yml
+  cp ~/holm/app/deploy/nginx.conf ~/holm/nginx.conf
   cd ~/holm
   docker compose build --quiet game
   docker compose up -d --wait game
+  docker compose up -d --wait --force-recreate web
   docker compose ps
 '

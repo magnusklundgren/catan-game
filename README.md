@@ -32,7 +32,7 @@ deploy/update.sh                                              # send the latest 
 ssh -N -L 3000:/home/magnus/holm/run/holm.sock home1tailscale # then open http://localhost:3000
 ```
 
-The `tunnel` service is what would put it online. It only starts with `--profile online` and a token in `~/holm/.env`.
+`web` is a small nginx that passes traffic to that file. `tunnel` is what puts it online, with the service `http://holm-web:8080` set in Cloudflare. It only starts with `--profile online` and a token in `~/holm/.env`.
 
 ## Work on it
 
