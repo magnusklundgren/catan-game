@@ -34,6 +34,8 @@ ssh -N -L 3000:/home/magnus/holm/run/holm.sock home1tailscale # then open http:/
 
 `web` is a small nginx that passes traffic to that file. `tunnel` is what puts it online, with the service `http://holm-web:8080` set in Cloudflare. It only starts with `--profile online` and a token in `~/holm/.env`.
 
+`deploy/backup.sh` runs every night on `home1` and keeps 14 days of saved games in `~/backups/holm`.
+
 ## Work on it
 
 ```sh
