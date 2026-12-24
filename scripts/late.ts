@@ -50,6 +50,10 @@ const seven = structuredClone(six);
 seven.phase = 'discard';
 seven.owed = seven.seats.map((_, i) => (i === 0 ? 7 : 0));
 save('sevensev', seven, true);
+const buying = structuredClone(six);
+buying.seats[0].cards = [];
+buying.deck.push('builders');
+save('buybuybu', buying, true);
 const end = playUntil(4, 11, (g) => g.seats.some((_, i) => visiblePoints(g, i) >= 9));
 save('endendnd', end, false);
 
@@ -60,6 +64,7 @@ const problems: string[] = [];
 const sizes = {
   desk: { viewport: { width: 1366, height: 768 } },
   sideways: { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
+  tablet: { viewport: { width: 1024, height: 768 } },
   phone: { viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
 };
 const visit = async (who: keyof typeof sizes, code: string, lang: string) => {
@@ -92,10 +97,10 @@ for (const [who, lang] of [['desk', 'da'], ['phone', 'en']] as const) {
   const page = await visit(who, 'sixsixs2', lang);
   await shot(page, `${who}-six`);
   await overflow(page, `${who} six`);
-  await page.locator('.good.cards').click();
+  await page.locator('.own.harvest').click();
   await shot(page, `${who}-cards`);
   await overflow(page, `${who} cards`);
-  await page.locator('.deck .harvest .primary').click();
+  await page.locator('.sheet .primary').click();
   await page.locator('.sheet .pick').nth(1).click();
   await shot(page, `${who}-harvest`);
   await page.keyboard.press('Escape');
@@ -117,6 +122,16 @@ for (const [who, lang] of [['desk', 'da'], ['phone', 'en']] as const) {
   await shot(pay, `${who}-discard`);
   await overflow(pay, `${who} discard`);
   await pay.close();
+  const shop = await visit(who, 'buybuybu', lang);
+  await shot(shop, `${who}-no-cards`);
+  await shop.locator('.build:nth-child(4)').click();
+  await shop.locator('.big-card').waitFor();
+  await shot(shop, `${who}-drew`);
+  await shop.locator('.sheet .primary').click();
+  if ((await shop.locator('.own').count()) < 1) problems.push(`${who}: the new card is not in sight`);
+  await shot(shop, `${who}-owned`);
+  await overflow(shop, `${who} owned`);
+  await shop.close();
 }
 const sideways = await visit('sideways', 'sixsixs2', 'da');
 await shot(sideways, 'sideways-six');
@@ -124,6 +139,10 @@ await overflow(sideways, 'sideways six');
 await sideways.locator('.build:nth-child(5)').click();
 await shot(sideways, 'sideways-trade');
 await sideways.close();
+const tablet = await visit('tablet', 'sixsixs2', 'en');
+await shot(tablet, 'tablet-six');
+await overflow(tablet, 'tablet six');
+await tablet.close();
 const last = await visit('desk', 'endendnd', 'en');
 await last.locator('.ranking').waitFor({ timeout: 60_000 }).catch(() => problems.push('the game never ended'));
 await last.waitForTimeout(600);

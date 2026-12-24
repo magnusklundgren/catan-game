@@ -3,7 +3,7 @@ import { RESOURCES } from '../shared/board.ts';
 import { COST, covers, hand, rates, total, type Action, type Card, type Hand, type View } from '../shared/game.ts';
 import type { RoomView } from '../shared/protocol.ts';
 import { CARD_ICON, Goods, GoodsIcon, Icon, Mark, Sheet, Stepper } from './bits.tsx';
-import { useWords } from './words.ts';
+import { useWords, type Words } from './words.ts';
 
 type Act = (a: Action) => Promise<string | null>;
 
@@ -113,52 +113,85 @@ export function OfferPanel({ game, room, act, busy }: { game: View; room: RoomVi
   );
 }
 
-export function CardsSheet({ game, act, can, onClose }: { game: View; act: Act; can: boolean; onClose: () => void }) {
+/** What can be done with a kind of card right now. */
+function cardState(game: View, card: Card, w: Words): { ready: boolean; text: string } {
+  if (card === 'landmark') return { ready: false, text: w.onePoint };
+  if (!game.mine!.cards.some((c) => c.card === card && c.turn < game.turn)) return { ready: false, text: w.nextTurn };
+  if (game.active !== game.me || (game.phase !== 'main' && game.phase !== 'roll')) return { ready: false, text: w.onTurn };
+  return game.playedCard ? { ready: false, text: w.oneCard } : { ready: true, text: w.playable };
+}
+
+/** The cards you own, always in sight. */
+export function MyCards({ game, open }: { game: View; open: (card: Card) => void }) {
   const w = useWords();
-  const [open, setOpen] = useState<'harvest' | 'levy' | null>(null);
-  const [take, setTake] = useState(hand);
   const cards = game.mine!.cards;
-  const kinds = [...new Set(cards.map((c) => c.card))];
+  if (!cards.length) return null;
+  return (
+    <section className="my-cards" aria-label={w.yourCards}>
+      <h3>{w.yourCards}</h3>
+      <div>
+        {[...new Set(cards.map((c) => c.card))].map((k) => {
+          const n = cards.filter((c) => c.card === k).length;
+          const { ready, text } = cardState(game, k, w);
+          return (
+            <button key={k} className={`own ${k}${ready ? ' ready' : ''}`} onClick={() => open(k)} title={w.cardText[k]}>
+              <span className="face"><Icon name={CARD_ICON[k]} size={22} />{n > 1 && <i>{n}</i>}</span>
+              <span className="what"><b>{w.cards[k]}</b><small>{text}</small></span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function BigCard({ card }: { card: Card }) {
+  const w = useWords();
+  return <div className={`big-card ${card}`}><span className="face"><Icon name={CARD_ICON[card]} size={64} /></span><h3>{w.cards[card]}</h3><p>{w.cardText[card]}</p></div>;
+}
+
+/** Shown when you buy a card, so you never have to look for what you got. */
+export function DrewSheet({ card, onClose }: { card: Card; onClose: () => void }) {
+  const w = useWords();
+  return (
+    <Sheet title={w.drew} onClose={onClose}>
+      <BigCard card={card} />
+      <p className="note">{card === 'landmark' ? w.drewPoint : w.drewNote}</p>
+      <button className="primary big" autoFocus onClick={onClose}>{w.gotIt}</button>
+    </Sheet>
+  );
+}
+
+export function CardSheet({ card, game, act, live, onClose }: { card: Card; game: View; act: Act; live: boolean; onClose: () => void }) {
+  const w = useWords();
+  const [open, setOpen] = useState(false);
+  const [take, setTake] = useState(hand);
+  const { ready, text } = cardState(game, card, w);
+  const can = ready && live;
   const run = async (a: Action) => {
     if (!(await act(a))) onClose();
   };
-  if (open === 'harvest') {
+  if (open && card === 'harvest') {
     return (
-      <Sheet title={w.harvestTitle} onClose={() => setOpen(null)}>
+      <Sheet title={w.harvestTitle} onClose={() => setOpen(false)}>
         <Stepper value={take} onChange={setTake} max={(r) => Math.min(game.bank[r], take[r] + 2 - total(take))} />
-        <button className="primary big" disabled={!can || total(take) !== Math.min(2, total(game.bank))} onClick={() => void run({ type: 'play', card: 'harvest', take })}>{w.take}</button>
+        <button className="primary big" disabled={!can || total(take) !== Math.min(2, total(game.bank))} onClick={() => void run({ type: 'play', card, take })}>{w.take}</button>
       </Sheet>
     );
   }
-  if (open === 'levy') {
+  if (open && card === 'levy') {
     return (
-      <Sheet title={w.levyTitle} onClose={() => setOpen(null)}>
-        <div className="row wrap">{RESOURCES.map((r) => <button key={r} className="quiet person" disabled={!can} onClick={() => void run({ type: 'play', card: 'levy', resource: r })}><GoodsIcon kind={r} size={30} />{w.goods[r]}</button>)}</div>
+      <Sheet title={w.levyTitle} onClose={() => setOpen(false)}>
+        <div className="row wrap">{RESOURCES.map((r) => <button key={r} className="quiet person" disabled={!can} onClick={() => void run({ type: 'play', card, resource: r })}><GoodsIcon kind={r} size={30} />{w.goods[r]}</button>)}</div>
       </Sheet>
     );
   }
-  const choose = (card: Card) => {
-    if (card === 'harvest' || card === 'levy') setOpen(card);
-    else if (card !== 'landmark') void run({ type: 'play', card });
-  };
   return (
-    <Sheet title={w.hiddenCards} onClose={onClose}>
-      {!cards.length && <p className="note">{w.none}</p>}
-      <ul className="deck">
-        {kinds.map((k) => {
-          const held = cards.filter((c) => c.card === k);
-          const ready = held.some((c) => c.turn < game.turn);
-          return (
-            <li key={k} className={k}>
-              <Icon name={CARD_ICON[k]} size={34} />
-              <div><h3>{w.cards[k]}{held.length > 1 && ` × ${held.length}`}</h3><p>{w.cardText[k]}</p></div>
-              {k !== 'landmark' && (ready
-                ? <button className="primary" disabled={!can} onClick={() => choose(k)}>{game.playedCard && game.active === game.me ? w.oneCard : w.play}</button>
-                : <small>{w.nextTurn}</small>)}
-            </li>
-          );
-        })}
-      </ul>
+    <Sheet title={w.yourCards} onClose={onClose}>
+      <BigCard card={card} />
+      {ready
+        ? <button className="primary big" disabled={!can} onClick={() => (card === 'harvest' || card === 'levy' ? setOpen(true) : card !== 'landmark' && void run({ type: 'play', card }))}>{w.play}</button>
+        : <p className="note">{text}</p>}
     </Sheet>
   );
 }

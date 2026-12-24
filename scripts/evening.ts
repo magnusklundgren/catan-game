@@ -94,6 +94,11 @@ try {
         await page.waitForTimeout(250);
         return true;
       };
+      if (await page.locator('.big-card').isVisible()) {
+        await once(page, who, 'drew');
+        await click('.sheet .primary');
+        continue;
+      }
       const sheet = page.locator('.sheet .stepper');
       if (await sheet.isVisible()) {
         await once(page, who, 'discard');
@@ -111,6 +116,7 @@ try {
         if (await click('.panel.offer .row .primary') || await click('.panel.offer .row .quiet')) continue;
       }
       if (await place(page, who)) continue;
+      await page.locator('.roll:enabled').first().isVisible() && await once(page, who, 'to-roll');
       if (await click('.roll')) {
         await page.waitForTimeout(500);
         await once(page, who, 'rolling');
@@ -127,7 +133,10 @@ try {
         for (const i of [3, 2, 1, 4]) {
           if (await click(`.build:nth-child(${i})`)) {
             await page.waitForTimeout(400);
-            if (await place(page, who)) await once(page, who, 'built');
+            if (await page.locator('.big-card').isVisible()) {
+              await once(page, who, 'drew');
+              await click('.sheet .primary');
+            } else if (await place(page, who)) await once(page, who, 'built');
             if (await page.locator('.status .quiet').isVisible()) await click('.status .quiet');
           }
         }
@@ -162,10 +171,11 @@ try {
   await desk.locator('.players button').nth(1).click();
   await shot(desk, 'seat');
   await desk.keyboard.press('Escape');
-  await phone.locator('.good.cards').tap();
-  await phone.waitForTimeout(300);
-  await shot(phone, 'cards-phone');
-  await phone.locator('.sheet header .plain').tap();
+  if (await phone.locator('.own').count()) {
+    await phone.locator('.own').first().tap();
+    await shot(phone, 'cards-phone');
+    await phone.locator('.sheet header .plain').tap();
+  }
   await phone.locator('.topbar .strong').tap();
   await desk.locator('.readiness').waitFor();
   await phone.waitForTimeout(400);

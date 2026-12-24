@@ -59,7 +59,7 @@ function check(ok: boolean, what: string) {
   console.log(ok ? 'ok   ' : 'FAIL ', what);
   if (!ok) failed++;
 }
-const holds = (page: Page) => page.locator('.goods-row .good:not(.cards) > b').allTextContents().then((t) => t.map(Number));
+const holds = (page: Page) => page.locator('.goods-row .good > b').allTextContents().then((t) => t.map(Number));
 const pick = (page: Page, side: number, kind: number) => page.locator(`.sides > div:nth-child(${side}) .pick`).nth(kind).click();
 try {
   const magnus = await visit(0, { viewport: { width: 1440, height: 900 } });
@@ -82,7 +82,7 @@ try {
   check((await holds(magnus)).join() === '0,2,2,2,3', `counter-offer accepted, Magnus holds ${await holds(magnus)}`);
   check((await holds(freja)).join() === '4,2,2,2,1', `Freja holds ${await holds(freja)}`);
 
-  await magnus.locator('.good.cards').click();
+  await magnus.locator('.own.lookout').click();
   await magnus.getByRole('button', { name: 'Play', exact: true }).click();
   await magnus.getByText('Move the fog to another tile').waitFor();
   const board = g.board;

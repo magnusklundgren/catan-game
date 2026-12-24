@@ -5,7 +5,19 @@ import { Goods, GoodsIcon } from './bits.tsx';
 import { useWords } from './words.ts';
 
 export const Who = ({ seat }: { seat: SeatInfo }) => <b className="who-name"><i className={`dot c${seat.colour}`} />{seat.name}</b>;
-export const DiceFaces = ({ dice }: { dice: [number, number] }) => <span className="dice">{dice.map((d, i) => <i key={i}>{d}</i>)}</span>;
+const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+/** Two dice as you would see them on a table, and what they add up to. */
+export const DiceFaces = ({ dice, size = 18 }: { dice: [number, number]; size?: number }) => (
+  <span className="dice" role="img" aria-label={`${dice[0]} + ${dice[1]} = ${dice[0] + dice[1]}`}>
+    {dice.map((d, i) => (
+      <svg key={i} width={size} height={size} viewBox="0 0 24 24" className={i ? 'blue' : undefined}>
+        <rect x="1" y="1" width="22" height="22" rx="5.5" />
+        {PIPS[d].map((p) => <circle key={p} cx={6.4 + (p % 3) * 5.6} cy={6.4 + Math.floor(p / 3) * 5.6} r="2.3" />)}
+      </svg>
+    ))}
+    <b>{dice[0] + dice[1]}</b>
+  </span>
+);
 
 /** One line of history in words and pictures. Null if it isn't worth a line. */
 export function useLine(seats: SeatInfo[]) {

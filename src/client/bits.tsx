@@ -43,6 +43,15 @@ export function Goods({ hand, size = 20 }: { hand: Hand; size?: number }) {
   );
 }
 
+/** A price: what you already have stands out, what you lack is only an outline. */
+export function Price({ cost, have }: { cost: Hand; have: Hand }) {
+  return (
+    <span className="price">
+      {RESOURCES.filter((r) => cost[r]).map((r) => <span key={r} className={have[r] < cost[r] ? 'lack' : undefined}>{cost[r] > 1 && <b>{cost[r]}</b>}<GoodsIcon kind={r} size={14} /></span>)}
+    </span>
+  );
+}
+
 const PATHS = {
   pause: 'M6 4h4v16H6zM14 4h4v16h-4z', play: 'M7 4l13 8-13 8z', close: 'M5 6.400 6.400 5 12 10.600 17.600 5 19 6.400 13.400 12 19 17.600 17.600 19 12 13.400 6.400 19 5 17.600 10.600 12z',
   menu: 'M4 6h16v2.400H4zM4 10.800h16v2.400H4zM4 15.600h16V18H4z', sound: 'M4 9v6h4l5 4V5L8 9zM15.500 8.500v7a4 4 0 0 0 0-7zM15.500 4.500v2a6 6 0 0 1 0 11v2a8 8 0 0 0 0-15z',
@@ -93,7 +102,7 @@ export function Sheet({ title, onClose, children, wide }: { title: ReactNode; on
   close.current = onClose;
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
-    box.current?.focus();
+    if (!box.current?.contains(before)) box.current?.focus();
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close.current?.();
     };

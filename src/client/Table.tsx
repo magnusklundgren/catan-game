@@ -3,21 +3,21 @@ import { RESOURCES, type Resource } from '../shared/board.ts';
 import { LEVELS } from '../shared/bot.ts';
 import {
   cabinSpots, COST, covers, fogSpots, hand, homesOf, piecesLeft, roadSpots, total, townSpots, victims, waitingFor,
-  type Action, type Building, type View,
+  type Action, type Building, type Card, type View,
 } from '../shared/game.ts';
 import type { Command, RoomView } from '../shared/protocol.ts';
-import { Goods, GoodsIcon, Icon, Mark, Sheet, Stepper } from './bits.tsx';
+import { GoodsIcon, Icon, Mark, Price, Sheet, Stepper } from './bits.tsx';
 import type { Connection } from './connection.ts';
 import { DiceFaces, History } from './History.tsx';
 import { Invite, PacePicker } from './Lobby.tsx';
-import { CardsSheet, Help, OfferPanel, TradePanel } from './Panels.tsx';
+import { CardSheet, DrewSheet, Help, MyCards, OfferPanel, TradePanel } from './Panels.tsx';
 import { Result } from './Result.tsx';
 import { Scene, type Choice } from './scene.ts';
 import { isMuted, play, setMuted } from './sound.ts';
 import { useWords } from './words.ts';
 
 type Mode = 'road' | 'cabin' | 'town' | null;
-type Panel = 'trade' | 'cards' | 'help' | 'menu' | 'history' | 'result' | { seat: number } | null;
+type Panel = 'trade' | 'help' | 'menu' | 'history' | 'result' | { seat: number } | { card: Card } | { drew: Card } | null;
 
 const seatElement = (seat: number) => document.querySelector(`[data-seat="${seat}"]`)?.getBoundingClientRect() ?? null;
 const handElement = () => document.querySelector('.goods-row')?.getBoundingClientRect() ?? null;
@@ -106,11 +106,13 @@ function useAgo(since: number, drift: number): string {
 }
 
 const NARROW = '(max-width: 820px)';
-const useNarrow = () => useSyncExternalStore((changed) => {
-  const m = matchMedia(NARROW);
+/** No room beside the island, so your cards go above your goods. */
+const SNUG = '(max-width: 1280px) and (min-height: 561px)';
+const useMedia = (query: string) => useSyncExternalStore(useCallback((changed: () => void) => {
+  const m = matchMedia(query);
   m.addEventListener('change', changed);
   return () => m.removeEventListener('change', changed);
-}, () => matchMedia(NARROW).matches);
+}, [query]), () => matchMedia(query).matches);
 
 /* ------------------------------------------------------------------- people */
 
@@ -297,10 +299,13 @@ export function TableScreen({ room, connection, toggle }: { room: RoomView; conn
   // Tell you what you drew.
   const cardsBefore = useRef<{ look: number; n: number } | null>(null);
   useEffect(() => {
-    if (!game?.mine) return;
+    if (!game?.mine) return void (cardsBefore.current = null);
     const n = game.mine.cards.length;
     const before = cardsBefore.current;
-    if (before && before.look === game.look && n > before.n) say(`${w.drew}: ${w.cards[game.mine.cards[n - 1].card]}`, true);
+    if (before && before.look === game.look && n > before.n && game.phase !== 'over') {
+      setMode(null);
+      setPanel({ drew: game.mine.cards[n - 1].card });
+    }
     cardsBefore.current = { look: game.look, n };
   }, [game]);
 
@@ -379,7 +384,8 @@ export function TableScreen({ room, connection, toggle }: { room: RoomView; conn
   }, []);
 
   const time = useCountdown(room, drift);
-  const narrow = useNarrow();
+  const narrow = useMedia(NARROW);
+  const snug = useMedia(SNUG);
 
   const status = (): { title: string; text: string } => {
     if (!game) return { title: '', text: '' };
@@ -401,7 +407,8 @@ export function TableScreen({ room, connection, toggle }: { room: RoomView; conn
   };
   const { title, text } = status();
   const mine = game?.mine;
-  const playable = mine?.cards.filter((c) => c.card !== 'landmark' && c.turn < game!.turn).length ?? 0;
+  const rolled = game?.log.findLast((e) => e.type === 'roll');
+  const myCards = mine && game && phase !== 'over' && <MyCards game={game} open={(card) => setPanel({ card })} />;
   const from = game && phase === 'steal' && myTurn ? victims(game, game.fog, (s) => game.others[s].resources) : [];
 
   // Beside the board on a computer, so the island never has to move for it. Above your goods on a phone.
@@ -416,12 +423,14 @@ export function TableScreen({ room, connection, toggle }: { room: RoomView; conn
           <div className="topbar" ref={top}>
             <button className="chip strong" disabled={!canPause || paused} onClick={() => void send({ type: 'pause' })}><Icon name="pause" size={18} />{w.pause}</button>
             <span className="spacer" />
-            {game.dice && !rolling && <span className="chip dice-chip"><DiceFaces dice={game.dice} /></span>}
+            {game.dice && !rolling && <span className="chip dice-chip">{!narrow && rolled && w.rolled(room.seats[rolled.seat].name)}<DiceFaces dice={game.dice} size={narrow ? 20 : 28} /></span>}
             <button className="chip" aria-label={above ? w.angled : w.view} title={above ? w.angled : w.view} onClick={() => setAbove(!above)}><Icon name="view" /></button>
             <button className="chip" aria-label={w.sound} aria-pressed={!muted} title={w.sound} onClick={() => { setMuted(!muted); mute(!muted); }}><Icon name={muted ? 'mute' : 'sound'} /></button>
             <button className="chip" aria-label={w.help} title={w.help} onClick={() => setPanel('help')}><Icon name="help" /></button>
             <button className="chip" aria-label={w.menu} title={w.menu} onClick={() => setPanel('menu')}><Icon name="menu" /></button>
           </div>
+
+          {!snug && myCards}
 
           <aside className="side" ref={side}>
             <Players room={room} game={game} open={(seat) => setPanel({ seat })} />
@@ -441,26 +450,32 @@ export function TableScreen({ room, connection, toggle }: { room: RoomView; conn
             {phase === 'over' && panel !== 'result' && <button className="primary big" onClick={() => setPanel('result')}>{w.showResult}</button>}
             {mine && phase !== 'over' && (
               <div className="tray" ref={tray}>
-                <div className="goods-row" aria-label={w.hand}>
-                  {RESOURCES.map((r: Resource) => (
-                    <div key={r} className={`good ${r}${mine.hand[r] ? '' : ' none'}`} title={w.goods[r]}><GoodsIcon kind={r} size={34} /><b key={mine.hand[r]}>{mine.hand[r]}</b><small>{w.goods[r]}</small></div>
-                  ))}
-                  <button className={`good cards${playable && !game.playedCard && myTurn ? ' glow' : ''}`} onClick={() => setPanel('cards')}><Icon name="card" size={28} /><b>{mine.cards.length}</b><small>{w.hiddenCards}</small></button>
-                </div>
-                <div className="actions">
-                  {phase === 'roll' && myTurn
-                    ? <button className="primary big roll" disabled={!canRoll} onClick={() => void act({ type: 'roll' })}><Icon name="dice" size={24} />{w.roll}</button>
-                    : <>
-                      {(['road', 'cabin', 'town', 'card'] as const).map((b) => (
-                        <button key={b} className="build" disabled={!can(b)} aria-pressed={mode === b} onClick={() => build(b)}>
-                          <span><Icon name={b} size={22} /><i>{b === 'card' ? game.deckLeft : left![b]}</i></span>
-                          <b>{b === 'card' ? w.buyCard : w.build[b]}</b><Goods hand={COST[b]} size={15} />
-                        </button>
-                      ))}
-                      <button className="build" disabled={!canTrade || offered || !total(mine.hand)} aria-pressed={panel === 'trade'} onClick={toggleTrade}><span><Icon name="trade" size={22} /></span><b>{w.trade}</b></button>
-                      <button className="build end" disabled={!canEnd} onClick={() => void act({ type: 'end' })}><span><Icon name="end" size={22} /></span><b>{phase === 'extra' ? w.done : w.end}</b></button>
-                    </>}
-                </div>
+                {snug && myCards}
+                <section className="box have">
+                  <h3>{w.hand}</h3>
+                  <div className="goods-row">
+                    {RESOURCES.map((r: Resource) => (
+                      <div key={r} className={`good${mine.hand[r] ? '' : ' none'}`}><GoodsIcon kind={r} size={34} /><b key={mine.hand[r]}>{mine.hand[r]}</b><small>{w.goods[r]}</small></div>
+                    ))}
+                  </div>
+                </section>
+                <section className="box shop">
+                  <h3>{w.shop}</h3>
+                  <div className="actions">
+                    {(['road', 'cabin', 'town', 'card'] as const).map((b) => (
+                      <button key={b} className="build" disabled={!can(b)} aria-pressed={mode === b} onClick={() => build(b)}>
+                        <span><Icon name={b} size={22} /><i>{b === 'card' ? game.deckLeft : left![b]}</i></span>
+                        <b>{w.build[b]}</b>{(b === 'card' ? game.deckLeft : left![b]) ? <Price cost={COST[b]} have={mine.hand} /> : <small>{w.noneLeft}</small>}
+                      </button>
+                    ))}
+                    {phase === 'roll' && myTurn
+                      ? <button className="build go roll" disabled={!canRoll} onClick={() => void act({ type: 'roll' })}><span><Icon name="dice" size={26} /></span><b>{w.roll}</b></button>
+                      : <>
+                        <button className="build trade-button" disabled={!canTrade || offered || !total(mine.hand)} aria-pressed={panel === 'trade'} onClick={toggleTrade}><span><Icon name="trade" size={22} /></span><b>{w.trade}</b></button>
+                        <button className="build go end" disabled={!canEnd} onClick={() => void act({ type: 'end' })}><span><Icon name="end" size={22} /></span><b>{phase === 'extra' ? w.done : w.end}</b></button>
+                      </>}
+                  </div>
+                </section>
               </div>
             )}
           </section>
@@ -471,7 +486,8 @@ export function TableScreen({ room, connection, toggle }: { room: RoomView; conn
               <button key={s} className="quiet person" onClick={() => void act({ type: 'steal', from: s })}><Mark colour={room.seats[s].colour} />{room.seats[s].name}<small><Icon name="hand" size={15} />{game.others[s].resources}</small></button>
             ))}</div></Sheet>
           )}
-          {panel === 'cards' && mine && !paused && <CardsSheet game={game} act={act} can={live && myTurn && (phase === 'main' || phase === 'roll') && !game.playedCard} onClose={() => setPanel(null)} />}
+          {typeof panel === 'object' && panel && 'card' in panel && mine?.cards.some((c) => c.card === panel.card) && !paused && <CardSheet card={panel.card} game={game} act={act} live={live} onClose={() => setPanel(null)} />}
+          {typeof panel === 'object' && panel && 'drew' in panel && !paused && <DrewSheet card={panel.drew} onClose={() => setPanel(null)} />}
           {panel === 'help' && <Help game={game} onClose={() => setPanel(null)} />}
           {panel === 'history' && <Sheet title={w.history} onClose={() => setPanel(null)}><History game={game} seats={room.seats} /></Sheet>}
           {panel === 'menu' && (
@@ -485,7 +501,7 @@ export function TableScreen({ room, connection, toggle }: { room: RoomView; conn
               </div>
             </Sheet>
           )}
-          {typeof panel === 'object' && panel && (
+          {typeof panel === 'object' && panel && 'seat' in panel && (
             <Sheet title={<><Mark colour={room.seats[panel.seat].colour} /> {room.seats[panel.seat].name}</>} onClose={() => setPanel(null)}>
               <ul className="facts-list">
                 <li>{w.points}<b>{panel.seat === me ? game.myPoints : game.others[panel.seat].points}</b></li>

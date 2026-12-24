@@ -27,9 +27,9 @@ const en = {
     builders: 'Build two roads for free.', harvest: 'Take any two goods from the bank.',
     levy: 'Name one kind of goods. Everyone hands you all they have of it.', landmark: 'Worth one point. Kept secret until you win.',
   } as Record<Card, string>,
-  play: 'Play', playable: 'Ready to play', nextTurn: 'From your next turn', oneCard: 'One card a turn',
+  play: 'Play', noneLeft: 'None left', playable: 'Play it now', nextTurn: 'From your next turn', oneCard: 'One card a turn',
   longest: 'Long road', watch: 'Coast watch', points: 'points', cardsInHand: 'goods in hand', hiddenCards: 'Cards', buyCard: 'Buy card', lookouts: 'lookouts', roadLength: 'longest road',
-  drew: 'You drew', none: 'You have no cards yet.', pause: 'Pause', menu: 'Menu', sound: 'Sound', view: 'View from above', angled: 'Angled view', help: 'How to play', history: 'History', language: 'Dansk', close: 'Close', cancel: 'Cancel',
+  drew: 'You drew', drewNote: 'You can play it from your next turn. Until then it stays with your cards.', drewPoint: 'It already counts, and nobody else can see it.', gotIt: 'Got it', yourCards: 'Your cards', shop: 'Build and buy', onTurn: 'Play on your turn', onePoint: '1 point', rolled: (n: string) => `${n} rolled`, pause: 'Pause', menu: 'Menu', sound: 'Sound', view: 'View from above', angled: 'Angled view', help: 'How to play', history: 'History', language: 'Dansk', close: 'Close', cancel: 'Cancel',
   roll: 'Roll the dice', end: 'End turn', done: 'Done building', trade: 'Trade', hand: 'Your goods', left: 'left',
   s: {
     yourTurn: 'Your turn', roll: 'Roll the dice', main: 'Trade, build, or end your turn', cabinFirst: 'Place your first cabin', cabinSecond: 'Place your second cabin. It brings you goods.',
@@ -82,9 +82,9 @@ const da: typeof en = {
     builders: 'Byg to veje gratis.', harvest: 'Tag to valgfrie varer fra banken.',
     levy: 'Vælg én slags varer. Alle giver dig alt, hvad de har af den.', landmark: 'Giver ét point. Holdes hemmeligt, til du vinder.',
   },
-  play: 'Spil', playable: 'Klar til at blive spillet', nextTurn: 'Fra din næste tur', oneCard: 'Ét kort pr. tur',
+  play: 'Spil', noneLeft: 'Ikke flere', playable: 'Kan spilles nu', nextTurn: 'Fra din næste tur', oneCard: 'Ét kort pr. tur',
   longest: 'Lang vej', watch: 'Kystvagt', points: 'point', cardsInHand: 'varer på hånden', hiddenCards: 'Kort', buyCard: 'Køb kort', lookouts: 'udkig', roadLength: 'længste vej',
-  drew: 'Du trak', none: 'Du har ingen kort endnu.', pause: 'Pause', menu: 'Menu', sound: 'Lyd', view: 'Se oppefra', angled: 'Se på skrå', help: 'Sådan spiller man', history: 'Historik', language: 'English', close: 'Luk', cancel: 'Fortryd',
+  drew: 'Du trak', drewNote: 'Du kan spille det fra din næste tur. Indtil da ligger det hos dine kort.', drewPoint: 'Det tæller allerede med, og ingen andre kan se det.', gotIt: 'Forstået', yourCards: 'Dine kort', shop: 'Byg og køb', onTurn: 'Kan spilles i din tur', onePoint: '1 point', rolled: (n) => `${n} slog`, pause: 'Pause', menu: 'Menu', sound: 'Lyd', view: 'Se oppefra', angled: 'Se på skrå', help: 'Sådan spiller man', history: 'Historik', language: 'English', close: 'Luk', cancel: 'Fortryd',
   roll: 'Slå terningerne', end: 'Slut tur', done: 'Færdig med at bygge', trade: 'Handl', hand: 'Dine varer', left: 'tilbage',
   s: {
     yourTurn: 'Din tur', roll: 'Slå terningerne', main: 'Handl, byg eller slut din tur', cabinFirst: 'Placér din første hytte', cabinSecond: 'Placér din anden hytte. Den giver dig varer.',
