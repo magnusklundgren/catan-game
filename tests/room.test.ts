@@ -115,6 +115,20 @@ describe('pause', () => {
     ok(again, A, { type: 'act', action: { type: 'deal', offer: counter.id, with: 1 } });
     expect(again.view(A).game!.mine!.hand.clay).toBe(1);
   });
+  it('lets bots play on while someone only watches, and stops when they leave', () => {
+    const r = open();
+    ok(r, A, { type: 'join', name: 'Anna' });
+    r.connect(A);
+    ok(r, A, { type: 'stand' });
+    for (let i = 0; i < 3; i++) ok(r, A, { type: 'add-bot', level: 'easy' });
+    ok(r, A, { type: 'start' });
+    vi.advanceTimersByTime(ALONE_MS * 2);
+    expect(r.snapshot().pause).toBeNull();
+    expect(r.snapshot().game!.turn).toBeGreaterThan(0);
+    r.disconnect(A);
+    vi.advanceTimersByTime(ALONE_MS + 10);
+    expect(r.snapshot().pause === null && r.snapshot().game!.phase !== 'over').toBe(false);
+  });
   it('happens by itself when everyone has left, but not on a quick reload', () => {
     const r = playing();
     for (const t of [A, B, C]) r.disconnect(t);

@@ -23,7 +23,7 @@ export interface Choice {
   onPreview?: (id: number | null) => void;
 }
 
-const HOME_SIZE = 1.14;
+const HOME_SIZE = 1.28;
 const HOME_TURN = 0.5;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease = (t: number) => 1 - (1 - t) ** 3;
@@ -50,6 +50,7 @@ export class Scene {
   private aimed: number | null = null;
   private down: { x: number; y: number } | null = null;
   private above = false;
+  private inset = { top: 0, right: 0, bottom: 0, left: 0 };
   private readonly ghostLook = matte({ transparent: true, opacity: 0.62, depthWrite: true });
   private readonly markerLook = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9 });
   private readonly markerEdge = new THREE.MeshBasicMaterial({ color: '#17303f', transparent: true, opacity: 0.55 });
@@ -95,11 +96,17 @@ export class Scene {
   /* ---------------------------------------------------------------- camera */
 
   /** Points the camera so that the whole island fits in the space that is free. */
-  frame(inset: { top: number; right: number; bottom: number; left: number }, glide = true) {
+  frame(inset = this.inset, glide = true) {
+    this.inset = inset;
     this.stage.setInset(inset);
     if (!this.view) return;
     const large = this.view.players > 4;
-    const [width, height] = large ? [13.4, 13.6] : [11.5, 11];
+    const { clientWidth: w, clientHeight: h } = this.stage.renderer.domElement;
+    const tall = h > w;
+    const [width, height] = large ? [tall ? 11.8 : 13.4, 13.6] : [tall ? 10.3 : 11.5, 11];
+    // On an upright phone the dice go in the corner below the island, so it can fill the width.
+    if (tall) this.dice.group.position.set(large ? -4.5 : -4.1, 0, large ? 6.2 : 5.3);
+    else this.dice.group.position.set(large ? -5.6 : -4.75, 0, large ? 5.3 : 4.25);
     const tilt = this.above ? 0 : 0.68;
     this.stage.view(0, tilt, this.stage.distanceFor(width, height * Math.cos(tilt) + (this.above ? 0 : 0.3)), new THREE.Vector3(0, 0, 0.1), glide);
   }
@@ -136,7 +143,6 @@ export class Scene {
     this.motions = [];
     this.dice = new Dice();
     const large = v.players > 4;
-    this.dice.group.position.set(large ? -5.6 : -4.75, 0, large ? 5.3 : 4.25);
     if (v.dice) this.dice.show(...v.dice);
     this.fog = fogBank();
     this.table.add(sea(v.board, this.stage.time), boardModel(v.board, v.look), this.dice.group, this.fog);
@@ -151,7 +157,10 @@ export class Scene {
     const fresh = this.look !== v.look || this.colours.join() !== colours.join();
     this.view = v;
     this.colours = colours;
-    if (fresh) this.rebuild(v);
+    if (fresh) {
+      this.rebuild(v);
+      this.frame(this.inset, false);
+    }
     const wanted = new Map<string, { kind: 'road' | 'cabin' | 'town'; spot: Spot; id: number; colour: number }>();
     for (const [e, s] of Object.entries(v.roads)) wanted.set(`r${e}`, { kind: 'road', spot: 'edge', id: Number(e), colour: colours[s] });
     for (const [c, h] of Object.entries(v.homes)) {

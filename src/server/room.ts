@@ -121,7 +121,9 @@ export class Room {
   }
   /** Bots don't play on alone: with nobody at the table, the game pauses itself. */
   private watchPresence() {
-    const someone = this.state.seats.some((s) => s.holder && this.isOnline(s.holder));
+    const held = this.state.seats.filter((s) => s.holder);
+    // If only bots are seated, someone watching is company enough.
+    const someone = held.length ? held.some((s) => this.isOnline(s.holder)) : this.online.size > 0;
     if (someone || !this.live(this.state)) {
       clearTimeout(this.aloneTimer);
       this.aloneTimer = undefined;
