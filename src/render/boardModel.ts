@@ -37,6 +37,8 @@ export function boardModel(board: Board, seed: number): THREE.Group {
     if (tile.number) {
       const token = numberToken(tile.number);
       token.position.set(tile.x, TOP, tile.z);
+      token.userData.number = tile.number;
+      token.userData.tile = i;
       group.add(token);
     }
   });

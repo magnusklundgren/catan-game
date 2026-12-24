@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import type { Level } from '../src/shared/bot.ts';
 import { playOut } from '../tests/play.ts';
 
-const games = Number(process.argv[2] ?? 400);
+const games = Number(process.argv[2] ?? 250);
 const start = Number(process.argv[3] ?? 1);
 const tables: Level[][] = [
   ['easy', 'medium', 'medium', 'easy'], ['medium', 'hard', 'hard', 'medium'], ['easy', 'hard', 'hard', 'easy'],

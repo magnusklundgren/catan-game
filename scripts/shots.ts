@@ -15,7 +15,7 @@ await Promise.all(sizes.flatMap(([name, width, height]) => tabs.map(async (tab) 
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: name === 'desk' ? 1 : 2, isMobile: name === 'phone', hasTouch: name === 'phone' });
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) console.log(name, tab, m.text().slice(0, 600)); });
   page.on('pageerror', (e) => console.log(name, tab, 'PAGE ERROR', e.message));
-  await page.goto(`http://localhost:5199/?tab=${tab.replace('-', '&')}${tab.includes('lang') ? '' : '&lang=en'}`);
+  await page.goto(`http://localhost:5199/models.html?tab=${tab.replace('-', '&')}${tab.includes('lang') ? '' : '&lang=en'}`);
   await page.waitForFunction('window.holm?.settled()', null, { timeout: 60000 });
   if (tab.includes('low')) await page.evaluate("window.holm.stage.view(0.8, 1.08, 17, undefined, false)");
   if (tab.includes('roll')) await page.evaluate("void window.holm.roll(6, 2)");

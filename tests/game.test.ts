@@ -192,7 +192,7 @@ describe('longest road', () => {
     g.longest = { seat: 1, length: 6 };
     const far = g.board.corners.findIndex((_, c) => {
       const copy = { ...g, roads: { ...g.roads } };
-      return !one.corners.includes(c) && g.board.corners[c].neighbours.every((n) => !one.corners.includes(n)) && copy !== null;
+      return !one.corners.includes(c) && g.board.corners[c].neighbours.every((n) => !one.corners.includes(n));
     });
     g.homes = { [far]: { seat: 0, town: false } };
     let built = 0;

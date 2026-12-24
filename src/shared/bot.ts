@@ -116,7 +116,8 @@ function goals(v: View, level: Level, have: Hand, random: Random): Goal[] {
   const push = (kind: Goal['kind'], cost: Hand, gain: number, step: Action) => {
     const rounds = rollsUntil(have, cost, per36, rate) / v.players;
     const fuzz = skilled ? 1 : 0.75 + random() * 0.5;
-    list.push({ kind, cost, step, score: (gain / (rounds + 1)) * fuzz });
+    // How impatient to be was found by letting bots play each other (scripts/duel.ts).
+    list.push({ kind, cost, step, score: (gain / (rounds + (skilled ? 0.4 : 1))) * fuzz });
   };
   // Income matters early, points matter at the end.
   const growth = 0.085 * Math.min(1, (toGo + 1) / 8);
@@ -144,7 +145,7 @@ function goals(v: View, level: Level, have: Hand, random: Random): Goal[] {
     const mine = v.mine!.lookouts + unplayed;
     const rival = Math.max(WATCH_FROM - 1, ...v.others.map((o, s) => (s === seat ? 0 : o.lookouts)));
     const race = v.watch === seat ? 0.12 : mine >= rival - 1 ? 0.5 : 0.2;
-    push('card', COST.card, skilled ? 0.36 + race : 0.5, { type: 'buy' });
+    push('card', COST.card, skilled ? 0.55 + race : 0.5, { type: 'buy' });
   }
   if (level !== 'easy' && v.longest?.seat !== seat && left.road) {
     const now = roadLength(v, seat);
@@ -152,7 +153,7 @@ function goals(v: View, level: Level, have: Hand, random: Random): Goal[] {
     if (need > 0 && need <= Math.min(left.road, skilled ? 3 : 2)) {
       const longer = (e: number) => roadLength({ ...v, roads: { ...v.roads, [e]: seat } }, seat);
       const edge = best(roadSpots(v, seat), longer);
-      if (edge !== undefined && longer(edge) > now) push('longest', add(hand(), COST.road, need), skilled ? 2.1 : 1.6, { type: 'road', edge });
+      if (edge !== undefined && longer(edge) > now) push('longest', add(hand(), COST.road, need), skilled ? 1.4 : 1.6, { type: 'road', edge });
     }
   }
   return list.sort((a, b) => b.score - a.score);

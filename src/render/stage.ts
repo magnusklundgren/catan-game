@@ -15,6 +15,10 @@ export class Stage {
   /** Returns true while pieces or dice are moving. */
   onTick: ((now: number, dt: number) => boolean) | null = null;
   fps = 0;
+  /** While the game is paused it is drawn twice a second, to leave the graphics card to whatever you left for. */
+  resting = false;
+  private drawn = 0;
+  private inset = { top: 0, right: 0, bottom: 0, left: 0 };
   quality: Quality = 'high';
   private readonly sun = new THREE.DirectionalLight('#fff3de', 2.55);
   private glide: { from: THREE.Vector3; to: THREE.Vector3; aimFrom: THREE.Vector3; aimTo: THREE.Vector3; t: number } | null = null;
@@ -90,11 +94,31 @@ export class Stage {
     if (!w || !h) return;
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
+    this.shift();
+  }
+
+  /** Keeps the middle of the scene in the middle of the space the interface leaves free. */
+  setInset(inset: { top: number; right: number; bottom: number; left: number }) {
+    this.inset = inset;
+    this.shift();
+  }
+  private shift() {
+    const { clientWidth: w, clientHeight: h } = this.host;
+    const { top, right, bottom, left } = this.inset;
+    if (w && h) this.camera.setViewOffset(w, h, (right - left) / 2, (bottom - top) / 2, w, h);
+  }
+  /** How far away the camera must be for something this wide and tall to fit in the free space. */
+  distanceFor(width: number, height: number): number {
+    const { clientWidth: w, clientHeight: h } = this.host;
+    const { top, right, bottom, left } = this.inset;
+    const perUnit = h / (2 * Math.tan(((this.camera.fov / 2) * Math.PI) / 180));
+    return Math.max((width * perUnit) / Math.max(120, w - left - right), (height * perUnit) / Math.max(120, h - top - bottom));
   }
 
   private frame() {
     const now = performance.now();
+    if (this.resting && !this.glide && now - this.drawn < 500) return;
+    this.drawn = now;
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.fps += (1000 / Math.max(1, now - this.last) - this.fps) * 0.05;
     this.last = now;

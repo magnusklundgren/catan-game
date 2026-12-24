@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#3da5c0">
+  <meta name="robots" content="noindex">
   <title>Holm</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%2346b1c1' d='M16 1 29 8.500v15L16 31 3 23.500v-15z'/><path fill='%23fdf6e8' d='m16 7 7 7h-2v9H11v-9H9z'/></svg>">
 </head>
 <body>
-  <div id="stage"></div>
-  <div id="ui"></div>
-  <script type="module" src="/src/viewer/main.ts"></script>
+  <div id="root"></div>
+  <script type="module" src="/src/client/main.tsx"></script>
 </body>
 </html>

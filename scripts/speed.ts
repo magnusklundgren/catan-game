@@ -10,7 +10,7 @@ const browser = await chromium.launch({
 for (const [name, width, height, dpr] of [['desk 1600x1000', 1600, 1000, 1], ['desk 2560x1440', 2560, 1440, 1], ['phone', 390, 844, 2]] as const) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: dpr, isMobile: name === 'phone', hasTouch: name === 'phone' });
   for (const tab of ['four', 'six']) {
-    await page.goto(`http://localhost:5198/?tab=${tab}&lang=en`);
+    await page.goto(`http://localhost:5198/models.html?tab=${tab}&lang=en`);
     await page.waitForFunction('window.holm?.settled()');
     const ms = await page.evaluate(() => {
       const { renderer, scene, camera } = (window as any).holm.stage;
