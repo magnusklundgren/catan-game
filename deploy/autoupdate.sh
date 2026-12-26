@@ -36,13 +36,14 @@ busy=$(docker exec sheepville node -e "require('http').get({socketPath:process.e
 [ "$busy" != '{"busy":true}' ] || exit 0
 
 start() { docker compose up -d --no-build --wait --wait-timeout 90 game > .update-output 2>&1; }
-docker tag "$now" "$LOCAL:previous"
+# If the last run was cut off halfway, the new version is already in place and "previous" is still right.
+[ "$now" = "$new" ] || docker tag "$now" "$LOCAL:previous"
 docker tag "$new" "$LOCAL:latest"
 if start; then
   say "Installed $version"
 else
   say "Version $version did not start: $(docker logs --tail 3 sheepville 2>&1 | tr '\n' ' ')"
-  docker tag "$now" "$LOCAL:latest"
+  docker tag "$LOCAL:previous" "$LOCAL:latest"
   if start; then say "Went back to the previous version"; else say "THE PREVIOUS VERSION DID NOT START EITHER: $(tail -1 .update-output)"; fi
 fi
 echo "$new" > .update-seen

@@ -36,7 +36,7 @@ ssh -N -L 3000:/home/magnus/sheepville/run/sheepville.sock home1tailscale # then
 
 ### Publishing
 
-A push to `main` runs the type check, tests and build on GitHub, and stores the finished version in GitHub's package registry. `deploy/autoupdate.sh` runs every five minutes on `home1`. It fetches a new version, waits until nobody has made a move for 15 minutes, installs it, and goes back to the previous one if it doesn't start. It writes what it did to `~/sheepville/update.log`.
+A push to `main` runs the type check, tests and build on GitHub, and stores the finished version in GitHub's package registry. `deploy/autoupdate.sh` runs every five minutes on `home1`. It fetches a new version, waits until nobody is connected or nobody has made a move for 15 minutes, installs it, and goes back to the previous one if it doesn't start. It writes what it did to `~/sheepville/update.log`.
 
 GitHub has no access to `home1`. Changes in `deploy/` don't publish themselves: run `deploy/update.sh` for those.
 

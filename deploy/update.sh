@@ -7,6 +7,9 @@ git archive HEAD | ssh "$server" '
   set -eu
   mkdir -p ~/sheepville/data ~/sheepville/run ~/sheepville/app.new
   chmod 700 ~/sheepville/data
+  # Waits for autoupdate.sh to finish, and keeps it away meanwhile.
+  exec 9> ~/sheepville/.update.lock
+  flock 9
   tar -x -C ~/sheepville/app.new
   rm -rf ~/sheepville/app
   mv ~/sheepville/app.new ~/sheepville/app
@@ -15,6 +18,8 @@ git archive HEAD | ssh "$server" '
   cd ~/sheepville
   docker compose build --quiet game
   docker compose up -d --wait game
+  # What is already fetched is older than this, so autoupdate.sh must not install it on top.
+  docker image inspect -f "{{.Id}}" ghcr.io/magnusklundgren/catan-game:latest > .update-seen 2>/dev/null || true
   docker compose up -d --wait --force-recreate web
   docker compose ps
 '
