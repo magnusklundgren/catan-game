@@ -57,8 +57,8 @@ save('buybuybu', buying, true);
 const end = playUntil(4, 11, (g) => g.seats.some((_, i) => visiblePoints(g, i) >= 9));
 save('endendnd', end, false);
 
-const app = await createServer({ dataDir, distDir: 'dist', room: { think: () => 120 } } as Parameters<typeof createServer>[0]);
-await new Promise<void>((r) => app.server.listen(5196, '127.0.0.1', r));
+const app = await createServer({ dataDir, distDir: 'dist', room: { think: () => 120 } });
+await app.listen(5196, '127.0.0.1');
 const browser = await chromium.launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=gl-egl'] });
 const problems: string[] = [];
 const sizes = {

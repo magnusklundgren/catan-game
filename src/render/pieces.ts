@@ -293,7 +293,7 @@ function sign(harbour: Pick<Harbour, 'resource' | 'ratio'>): THREE.Group {
 
 /* ------------------------------------------------------------------ harbour */
 
-export function sailBoat(colour: string): THREE.Group {
+function sailBoat(colour: string): THREE.Group {
   const b = new Builder();
   b.add(hull(0.36, 0.15, 0.07), C.cream, { at: [0, -0.012, 0], shade: 0.12 });
   b.add(hull(0.31, 0.115, 0.012), C.wood, { at: [-0.004, 0.052, 0] });

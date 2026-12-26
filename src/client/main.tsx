@@ -22,6 +22,8 @@ function Front({ toggle }: { toggle: () => void }) {
       location.href = `/r/${((await answer.json()) as { code: string }).code}`;
     } catch {
       setError(w.cantCreate);
+    } finally {
+      // Also after success: Back can bring this page back exactly as it was left.
       setBusy(false);
     }
   };

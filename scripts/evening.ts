@@ -8,9 +8,8 @@ import { createServer } from '../src/server/server.ts';
 const [folder = 'shots', turns = '6'] = process.argv.slice(2);
 mkdirSync(folder, { recursive: true });
 const dataDir = mkdtempSync(join(tmpdir(), 'sheepville-evening-'));
-const app = await createServer({ dataDir, distDir: 'dist' } as Parameters<typeof createServer>[0]);
-const server = ('server' in app ? app.server : app) as import('node:http').Server;
-await new Promise<void>((r) => server.listen(5197, '127.0.0.1', r));
+const app = await createServer({ dataDir, distDir: 'dist' });
+await app.listen(5197, '127.0.0.1');
 const browser = await chromium.launch({ channel: 'chromium', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=gl-egl'] });
 const problems: string[] = [];
 const person = async (name: string, options: Parameters<typeof browser.newContext>[0]) => {

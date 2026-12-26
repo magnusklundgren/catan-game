@@ -7,7 +7,7 @@ import { C } from './palette.ts';
 /** Height of a tile's surface above the sand the paths lie on. */
 export const TOP = 0.075;
 /** Corner radius of the raised surface. The gap to the next tile is where paths go. */
-export const PLATEAU = 0.885;
+const PLATEAU = 0.885;
 /** Kept free in the middle for the number. */
 const CLEAR = 0.36;
 
@@ -114,7 +114,7 @@ function barley(b: Builder, random: Random) {
 
 const fleece = ball(1, 2);
 
-export function sheep(b: Builder, x: number, z: number, turn: number, size = 1, y = TOP) {
+function sheep(b: Builder, x: number, z: number, turn: number, size = 1, y = TOP) {
   const at = (dx: number, dy: number, dz: number): [number, number, number] => [
     x + (dx * Math.cos(turn) + dz * Math.sin(turn)) * size, y + dy * size, z + (-dx * Math.sin(turn) + dz * Math.cos(turn)) * size,
   ];

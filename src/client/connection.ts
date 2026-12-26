@@ -99,7 +99,12 @@ export function useConnection(code: string): Connection {
     const ws = socket.current;
     if (ws?.readyState !== WebSocket.OPEN) return resolve('other');
     const id = ++count.current;
-    waiting.current.set(id, resolve);
+    // A line can go dead without closing. Closing it ourselves starts a new one.
+    const late = setTimeout(() => ws.close(), 8000);
+    waiting.current.set(id, (error) => {
+      clearTimeout(late);
+      resolve(error);
+    });
     ws.send(JSON.stringify({ t: 'do', id, command }));
   }), []);
 

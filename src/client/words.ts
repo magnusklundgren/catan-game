@@ -11,8 +11,8 @@ const en = {
   newGame: 'New game', haveLink: 'Got a link? Just open it. Or type the code:', code: 'Game code', open: 'Open',
   noRoom: 'There is no game with that code.', cantCreate: 'Could not start a new game. Try again in a moment.', home: 'To the front page',
   connecting: 'Finding the island …', lost: 'Connection lost. Trying again …',
-  yourName: 'Your name', join: 'Join', joinAs: 'What should we call you?', watchNote: 'The game has started, so you will watch. The host can give you a seat.',
-  invite: 'Invite friends', copy: 'Copy link', copied: 'Copied', seats: 'At the table', emptySeat: 'Free seat', you: 'you', host: 'host',
+  join: 'Join', joinAs: 'What should we call you?', watchNote: 'The game has started, so you will watch. The host can give you a seat.',
+  invite: 'Invite friends', copy: 'Copy link', copied: 'Copied', seats: 'At the table', you: 'you', host: 'host',
   sit: 'Take a seat', stand: 'Just watch', addBot: 'Add a bot', remove: 'Remove', watching: 'Watching', colour: 'Your colour',
   settings: 'Settings', pace: 'Turn timer', target: 'Points to win', friendly: 'Friendly fog', friendlyNote: 'The fog leaves anyone with two points or fewer alone.',
   start: 'Start the game', needMore: 'You need at least three at the table. Bots count.', waitHost: (n: string) => `Waiting for ${n} to start the game.`,
@@ -28,26 +28,26 @@ const en = {
     levy: 'Name one kind of goods. Everyone hands you all they have of it.', landmark: 'Worth one point. Kept secret until you win.',
   } as Record<Card, string>,
   play: 'Play', noneLeft: 'None left', playable: 'Play it now', nextTurn: 'From your next turn', oneCard: 'One card a turn',
-  longest: 'Long road', watch: 'Coast watch', points: 'points', cardsInHand: 'goods in hand', hiddenCards: 'Cards', buyCard: 'Buy card', lookouts: 'lookouts', roadLength: 'longest road',
+  longest: 'Long road', watch: 'Coast watch', points: 'points', cardsInHand: 'goods in hand', hiddenCards: 'Cards', lookouts: 'lookouts', roadLength: 'longest road',
   drew: 'You drew', drewNote: 'You can play it from your next turn. Until then it stays with your cards.', drewPoint: 'It already counts, and nobody else can see it.', gotIt: 'Got it', yourCards: 'Your cards', shop: 'Build and buy', onTurn: 'Play on your turn', onePoint: '1 point', rolled: (n: string) => `${n} rolled`, pause: 'Pause', menu: 'Menu', sound: 'Sound', view: 'View from above', angled: 'Angled view', help: 'How to play', history: 'History', language: 'Dansk', close: 'Close', cancel: 'Cancel',
   roll: 'Roll the dice', end: 'End turn', done: 'Done building', trade: 'Trade', hand: 'Your goods', left: 'left',
   s: {
     yourTurn: 'Your turn', roll: 'Roll the dice', main: 'Trade, build, or end your turn', cabinFirst: 'Place your first cabin', cabinSecond: 'Place your second cabin. It brings you goods.',
     road: 'Place a road next to it', fog: 'Move the fog to another tile', steal: 'Choose who to take a card from', free: (n: number): string => (n === 1 ? 'Place one free road' : 'Place two free roads'),
     extra: 'You may build before the next turn', discard: (n: number) => `A seven! Give up ${n} goods`, pickRoad: 'Choose where the road goes', pickCabin: 'Choose where the cabin goes', pickTown: 'Choose a cabin to grow into a town',
-    turnOf: (n: string) => `${n}'s turn`, waiting: (n: string) => `Waiting for ${n}`, extraOf: (n: string) => `${n} may build`, discardOf: (n: string) => `${n} must give up goods`, watching: 'You are watching', tapAgain: 'Tap again to confirm', nowhere: 'There is nowhere to put that yet', over: 'The game is over',
+    turnOf: (n: string) => `${n}'s turn`, extraOf: (n: string) => `${n} may build`, discardOf: (n: string) => `${n} must give up goods`, watching: 'You are watching', tapAgain: 'Tap again to confirm', nowhere: 'There is nowhere to put that yet', over: 'The game is over',
   },
   t: {
     give: 'You give', get: 'You get', ask: 'Ask everyone', bank: 'Trade with the bank', bankHint: 'bank price below', offers: (n: string) => `${n} offers`, for: 'for', accept: 'Accept', decline: 'No thanks', counter: 'Suggest something else', sendCounter: 'Send suggestion',
-    yours: 'Your offer', withdraw: 'Withdraw', tradeWith: (n: string) => `Trade with ${n}`, thinking: 'thinking', no: 'no', yes: 'yes', answered: 'You have answered', suggests: (n: string) => `${n} suggests`, theyGive: 'They give', theyGet: 'They get',
+    yours: 'Your offer', withdraw: 'Withdraw', tradeWith: (n: string) => `Trade with ${n}`, thinking: 'thinking', no: 'no', yes: 'yes', answered: 'You have answered', theyGive: 'They give', theyGet: 'They get',
   },
   discardTitle: (n: number) => `Give up ${n} goods`, discardText: 'A seven was rolled, and you have more than seven.', give: 'Give up', stealTitle: 'Take a card from', harvestTitle: 'Take two goods', levyTitle: 'Which goods?', take: 'Take',
   paused: 'Paused', pausedBy: (n: string) => `${n} paused the game`, pausedAlone: 'Everyone left, so the game paused itself', since: (t: string) => `${t} ago`, justNow: 'just now', ready: "I'm ready", isReady: 'ready', notReady: 'not ready yet', away: 'away', resume: 'Start now anyway', waitingReady: 'The game goes on when everyone is ready.', recap: 'Where you left off', saved: 'Everything is saved. You can close this page.',
   minutes: (n: number) => `${n} min`, hours: (n: number) => `${n} h`, days: (n: number): string => (n === 1 ? '1 day' : `${n} days`),
   letBot: 'Let a bot play', giveTo: (n: string) => `Give the seat to ${n}`, reclaim: 'Take my seat back', becomeHost: 'Take over as host', playsFor: (n: string) => `for ${n}`,
-  wins: (n: string) => `${n} wins!`, youWin: 'You win!', again: 'Play again', diceStats: 'What the dice gave', lookAtBoard: 'Look at the board', showResult: 'Show the result', homes: 'homes',
+  wins: (n: string) => `${n} wins!`, youWin: 'You win!', again: 'Play again', diceStats: 'What the dice gave', lookAtBoard: 'Look at the board', showResult: 'Show the result',
   log: {
-    cabin: 'built a cabin', town: 'grew a town', road: 'built a road', buy: 'bought a card', roll: 'rolled', got: 'got', nothing: 'Nobody got anything', start: 'started with', fog: 'moved the fog', stole: 'took a card from', stoleWhat: 'took', from: 'from', discard: 'gave up', trade: 'traded', with: 'with', forGoods: 'for', bank: 'traded with the bank:', played: 'played', levyGot: 'and collected', longest: 'has the long road', longestLost: 'The long road is broken', watch: 'has the coast watch', win: 'won the game', short: 'The bank ran out of', end: '',
+    cabin: 'built a cabin', town: 'grew a town', road: 'built a road', buy: 'bought a card', roll: 'rolled', nothing: 'Nobody got anything', start: 'started with', fog: 'moved the fog', stole: 'took a card from', discard: 'gave up', trade: 'traded', with: 'with', forGoods: 'for', bank: 'traded with the bank:', played: 'played', levyGot: 'and collected', longest: 'has the long road', longestLost: 'The long road is broken', watch: 'has the coast watch', win: 'won the game', short: 'The bank ran out of',
   },
   rules: {
     title: 'How to play', goal: 'Be the first to reach the target on your own turn.',
@@ -66,8 +66,8 @@ const da: typeof en = {
   newGame: 'Nyt spil', haveLink: 'Har du et link? Så åbn det bare. Eller skriv koden:', code: 'Spilkode', open: 'Åbn',
   noRoom: 'Der er ikke noget spil med den kode.', cantCreate: 'Kunne ikke starte et nyt spil. Prøv igen om lidt.', home: 'Til forsiden',
   connecting: 'Finder øen …', lost: 'Forbindelsen røg. Prøver igen …',
-  yourName: 'Dit navn', join: 'Vær med', joinAs: 'Hvad skal vi kalde dig?', watchNote: 'Spillet er i gang, så du kigger med. Værten kan give dig en plads.',
-  invite: 'Inviter venner', copy: 'Kopiér link', copied: 'Kopieret', seats: 'Ved bordet', emptySeat: 'Ledig plads', you: 'dig', host: 'vært',
+  join: 'Vær med', joinAs: 'Hvad skal vi kalde dig?', watchNote: 'Spillet er i gang, så du kigger med. Værten kan give dig en plads.',
+  invite: 'Inviter venner', copy: 'Kopiér link', copied: 'Kopieret', seats: 'Ved bordet', you: 'dig', host: 'vært',
   sit: 'Sæt dig til bords', stand: 'Kig bare med', addBot: 'Tilføj en bot', remove: 'Fjern', watching: 'Kigger med', colour: 'Din farve',
   settings: 'Indstillinger', pace: 'Tid pr. tur', target: 'Point for at vinde', friendly: 'Venlig tåge', friendlyNote: 'Tågen lader alle med højst to point være i fred.',
   start: 'Start spillet', needMore: 'I skal være mindst tre ved bordet. Bots tæller med.', waitHost: (n) => `Venter på, at ${n} starter spillet.`,
@@ -83,26 +83,26 @@ const da: typeof en = {
     levy: 'Vælg én slags varer. Alle giver dig alt, hvad de har af den.', landmark: 'Giver ét point. Holdes hemmeligt, til du vinder.',
   },
   play: 'Spil', noneLeft: 'Ikke flere', playable: 'Kan spilles nu', nextTurn: 'Fra din næste tur', oneCard: 'Ét kort pr. tur',
-  longest: 'Lang vej', watch: 'Kystvagt', points: 'point', cardsInHand: 'varer på hånden', hiddenCards: 'Kort', buyCard: 'Køb kort', lookouts: 'udkig', roadLength: 'længste vej',
+  longest: 'Lang vej', watch: 'Kystvagt', points: 'point', cardsInHand: 'varer på hånden', hiddenCards: 'Kort', lookouts: 'udkig', roadLength: 'længste vej',
   drew: 'Du trak', drewNote: 'Du kan spille det fra din næste tur. Indtil da ligger det hos dine kort.', drewPoint: 'Det tæller allerede med, og ingen andre kan se det.', gotIt: 'Forstået', yourCards: 'Dine kort', shop: 'Byg og køb', onTurn: 'Kan spilles i din tur', onePoint: '1 point', rolled: (n) => `${n} slog`, pause: 'Pause', menu: 'Menu', sound: 'Lyd', view: 'Se oppefra', angled: 'Se på skrå', help: 'Sådan spiller man', history: 'Historik', language: 'English', close: 'Luk', cancel: 'Fortryd',
   roll: 'Slå terningerne', end: 'Slut tur', done: 'Færdig med at bygge', trade: 'Handl', hand: 'Dine varer', left: 'tilbage',
   s: {
     yourTurn: 'Din tur', roll: 'Slå terningerne', main: 'Handl, byg eller slut din tur', cabinFirst: 'Placér din første hytte', cabinSecond: 'Placér din anden hytte. Den giver dig varer.',
     road: 'Placér en vej ved siden af', fog: 'Flyt tågen til et andet felt', steal: 'Vælg, hvem du tager et kort fra', free: (n) => (n === 1 ? 'Placér én gratis vej' : 'Placér to gratis veje'),
     extra: 'Du må bygge før næste tur', discard: (n) => `En syver! Aflever ${n} varer`, pickRoad: 'Vælg, hvor vejen skal ligge', pickCabin: 'Vælg, hvor hytten skal stå', pickTown: 'Vælg en hytte, der skal vokse til en by',
-    turnOf: (n) => `${n} har tur`, waiting: (n) => `Venter på ${n}`, extraOf: (n) => `${n} må bygge`, discardOf: (n) => `${n} skal aflevere varer`, watching: 'Du kigger med', tapAgain: 'Tryk igen for at bekræfte', nowhere: 'Der er ikke plads til den endnu', over: 'Spillet er slut',
+    turnOf: (n) => `${n} har tur`, extraOf: (n) => `${n} må bygge`, discardOf: (n) => `${n} skal aflevere varer`, watching: 'Du kigger med', tapAgain: 'Tryk igen for at bekræfte', nowhere: 'Der er ikke plads til den endnu', over: 'Spillet er slut',
   },
   t: {
     give: 'Du giver', get: 'Du får', ask: 'Spørg alle', bank: 'Byt med banken', bankHint: 'bankens pris nedenunder', offers: (n) => `${n} tilbyder`, for: 'for', accept: 'Tag imod', decline: 'Nej tak', counter: 'Foreslå noget andet', sendCounter: 'Send forslag',
-    yours: 'Dit tilbud', withdraw: 'Træk tilbage', tradeWith: (n) => `Byt med ${n}`, thinking: 'tænker', no: 'nej', yes: 'ja', answered: 'Du har svaret', suggests: (n) => `${n} foreslår`, theyGive: 'De giver', theyGet: 'De får',
+    yours: 'Dit tilbud', withdraw: 'Træk tilbage', tradeWith: (n) => `Byt med ${n}`, thinking: 'tænker', no: 'nej', yes: 'ja', answered: 'Du har svaret', theyGive: 'De giver', theyGet: 'De får',
   },
   discardTitle: (n) => `Aflever ${n} varer`, discardText: 'Der blev slået en syver, og du har mere end syv.', give: 'Aflever', stealTitle: 'Tag et kort fra', harvestTitle: 'Tag to varer', levyTitle: 'Hvilken vare?', take: 'Tag',
   paused: 'Pause', pausedBy: (n) => `${n} satte spillet på pause`, pausedAlone: 'Alle var gået, så spillet holdt selv pause', since: (t) => `for ${t} siden`, justNow: 'lige nu', ready: 'Jeg er klar', isReady: 'klar', notReady: 'ikke klar endnu', away: 'væk', resume: 'Start nu alligevel', waitingReady: 'Spillet fortsætter, når alle er klar.', recap: 'Her slap I', saved: 'Alt er gemt. Du kan roligt lukke siden.',
   minutes: (n) => `${n} min.`, hours: (n) => (n === 1 ? '1 time' : `${n} timer`), days: (n) => (n === 1 ? '1 dag' : `${n} dage`),
   letBot: 'Lad en bot spille', giveTo: (n) => `Giv pladsen til ${n}`, reclaim: 'Tag min plads tilbage', becomeHost: 'Overtag som vært', playsFor: (n) => `for ${n}`,
-  wins: (n) => `${n} vinder!`, youWin: 'Du vinder!', again: 'Spil igen', diceStats: 'Hvad terningerne gav', lookAtBoard: 'Se på brættet', showResult: 'Vis resultatet', homes: 'bebyggelser',
+  wins: (n) => `${n} vinder!`, youWin: 'Du vinder!', again: 'Spil igen', diceStats: 'Hvad terningerne gav', lookAtBoard: 'Se på brættet', showResult: 'Vis resultatet',
   log: {
-    cabin: 'byggede en hytte', town: 'byggede en by', road: 'byggede en vej', buy: 'købte et kort', roll: 'slog', got: 'fik', nothing: 'Ingen fik noget', start: 'startede med', fog: 'flyttede tågen', stole: 'tog et kort fra', stoleWhat: 'tog', from: 'fra', discard: 'afleverede', trade: 'byttede', with: 'med', forGoods: 'for', bank: 'byttede med banken:', played: 'spillede', levyGot: 'og fik', longest: 'har den lange vej', longestLost: 'Den lange vej er brudt', watch: 'har kystvagten', win: 'vandt spillet', short: 'Banken løb tør for', end: '',
+    cabin: 'byggede en hytte', town: 'byggede en by', road: 'byggede en vej', buy: 'købte et kort', roll: 'slog', nothing: 'Ingen fik noget', start: 'startede med', fog: 'flyttede tågen', stole: 'tog et kort fra', discard: 'afleverede', trade: 'byttede', with: 'med', forGoods: 'for', bank: 'byttede med banken:', played: 'spillede', levyGot: 'og fik', longest: 'har den lange vej', longestLost: 'Den lange vej er brudt', watch: 'har kystvagten', win: 'vandt spillet', short: 'Banken løb tør for',
   },
   rules: {
     title: 'Sådan spiller man', goal: 'Vær den første, der når målet i sin egen tur.',
@@ -117,7 +117,7 @@ const da: typeof en = {
 };
 
 export type Words = typeof en;
-export const words: Record<Lang, Words> = { en, da };
+const words: Record<Lang, Words> = { en, da };
 export const Language = createContext<Lang>('en');
 export const useWords = (): Words => words[useContext(Language)];
 export const firstLang = (): Lang => {

@@ -2,8 +2,6 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { wind } from './material.ts';
 
-export type Quality = 'high' | 'low';
-
 /** Renderer, light and camera. Whatever is in `content` is drawn. */
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
@@ -14,16 +12,17 @@ export class Stage {
   readonly time = { value: 0 };
   /** Returns true while pieces or dice are moving. */
   onTick: ((now: number, dt: number) => boolean) | null = null;
-  fps = 0;
   /** While the game is paused it is drawn twice a second, to leave the graphics card to whatever you left for. */
   resting = false;
   private drawn = 0;
   private inset = { top: 0, right: 0, bottom: 0, left: 0 };
-  quality: Quality = 'high';
+  /** Phones get fewer pixels, and smaller shadows that are redrawn only when needed. */
+  private readonly high = !matchMedia('(pointer: coarse)').matches;
   private readonly sun = new THREE.DirectionalLight('#fff3de', 2.55);
   private glide: { from: THREE.Vector3; to: THREE.Vector3; aimFrom: THREE.Vector3; aimTo: THREE.Vector3; t: number } | null = null;
   private readonly haze = new THREE.Fog('#a9dbe2', 18, 48);
-  private still = 0;
+  /** Frames since something last moved. Set it to 0 to have the shadows redrawn. */
+  still = 0;
   private readonly spot = new THREE.Vector3();
   private last = performance.now();
   private readonly host: HTMLElement;
@@ -31,9 +30,11 @@ export class Stage {
   constructor(host: HTMLElement) {
     this.host = host;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.high ? 2 : 1.5));
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = 1.0;
     this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.autoUpdate = this.high;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     host.append(this.renderer.domElement);
 
@@ -43,6 +44,7 @@ export class Stage {
     this.scene.add(new THREE.HemisphereLight('#f1f7ff', '#dccfb4', 2.1));
     this.sun.position.set(-5, 10, 3.2);
     this.sun.castShadow = true;
+    this.sun.shadow.mapSize.setScalar(this.high ? 4096 : 1536);
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.012;
     this.sun.shadow.radius = 3;
@@ -55,20 +57,18 @@ export class Stage {
     Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.08, maxPolarAngle: 1.08, enablePan: false, zoomSpeed: 0.7, rotateSpeed: 0.6 });
     this.controls.addEventListener('start', () => (this.glide = null));
 
-    this.setQuality(matchMedia('(pointer: coarse)').matches ? 'low' : 'high');
     new ResizeObserver(() => this.resize()).observe(host);
     this.resize();
     this.renderer.setAnimationLoop(() => this.frame());
   }
 
-  setQuality(q: Quality) {
-    this.quality = q;
-    this.still = 0;
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, q === 'high' ? 2 : 1.5));
-    this.sun.shadow.mapSize.setScalar(q === 'high' ? 4096 : 1536);
-    this.sun.shadow.map?.dispose();
-    this.sun.shadow.map = null as never;
-    this.resize();
+  destroy() {
+    this.renderer.setAnimationLoop(null);
+    this.controls.dispose();
+    this.renderer.dispose();
+    // Shared materials keep the renderer alive, so its graphics memory must be given back by hand.
+    this.renderer.forceContextLoss();
+    this.renderer.domElement.remove();
   }
 
   /** Fits the light's shadows to what is on show. */
@@ -120,7 +120,6 @@ export class Stage {
     if (this.resting && !this.glide && now - this.drawn < 500) return;
     this.drawn = now;
     const dt = Math.min(0.1, (now - this.last) / 1000);
-    this.fps += (1000 / Math.max(1, now - this.last) - this.fps) * 0.05;
     this.last = now;
     this.time.value += dt;
     wind.value = this.time.value;
@@ -155,10 +154,8 @@ export class Stage {
     this.haze.near = away * 1.15;
     this.haze.far = away * 1.15 + 34;
     // On phones, shadows are redrawn only while something moves, which halves the work.
-    const shadows = this.renderer.shadowMap;
     this.still = moving ? 0 : this.still + 1;
-    shadows.autoUpdate = this.quality === 'high';
-    if (this.still < 3) shadows.needsUpdate = true;
+    if (this.still < 3) this.renderer.shadowMap.needsUpdate = true;
     this.renderer.render(this.scene, this.camera);
   }
 

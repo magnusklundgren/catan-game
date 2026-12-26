@@ -4,7 +4,7 @@ import type { SeatInfo } from '../shared/protocol.ts';
 import { Goods, GoodsIcon } from './bits.tsx';
 import { useWords } from './words.ts';
 
-export const Who = ({ seat }: { seat: SeatInfo }) => <b className="who-name"><i className={`dot c${seat.colour}`} />{seat.name}</b>;
+const Who = ({ seat }: { seat: SeatInfo }) => <b className="who-name"><i className={`dot c${seat.colour}`} />{seat.name}</b>;
 const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
 /** Two dice as you would see them on a table, and what they add up to. */
 export const DiceFaces = ({ dice, size = 18 }: { dice: [number, number]; size?: number }) => (
@@ -20,7 +20,7 @@ export const DiceFaces = ({ dice, size = 18 }: { dice: [number, number]; size?: 
 );
 
 /** One line of history in words and pictures. Null if it isn't worth a line. */
-export function useLine(seats: SeatInfo[]) {
+function useLine(seats: SeatInfo[]) {
   const w = useWords();
   const t = w.log;
   return (e: Entry): ReactNode => {

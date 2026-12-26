@@ -88,9 +88,7 @@ export class Scene {
 
   destroy() {
     this.abort.abort();
-    this.stage.renderer.setAnimationLoop(null);
-    this.stage.renderer.dispose();
-    this.stage.renderer.domElement.remove();
+    this.stage.destroy();
   }
 
   /* ---------------------------------------------------------------- camera */
@@ -136,7 +134,7 @@ export class Scene {
 
   private rebuild(v: View) {
     this.table.traverse((o) => {
-      if (o instanceof THREE.Mesh && !o.userData.shared) o.geometry.dispose();
+      if (o instanceof THREE.Mesh) o.geometry.dispose();
     });
     this.table.clear();
     this.pieces.clear();
@@ -157,6 +155,8 @@ export class Scene {
     const fresh = this.look !== v.look || this.colours.join() !== colours.join();
     this.view = v;
     this.colours = colours;
+    // Without animations nothing counts as moving, but the shadows still have to follow.
+    this.stage.still = 0;
     if (fresh) {
       this.rebuild(v);
       this.frame(this.inset, false);
@@ -237,7 +237,6 @@ export class Scene {
     let model = this.goodsModels.get(resource);
     if (!model) this.goodsModels.set(resource, (model = goods(resource)));
     const o = model.clone();
-    o.userData.shared = true;
     const { x, z } = this.view!.board.tiles[tile];
     const from = new THREE.Vector3(x + (Math.random() - 0.5) * 0.5, TOP + 0.2, z + (Math.random() - 0.5) * 0.5);
     const top = from.clone().add(new THREE.Vector3(0, 1.5, 0));
@@ -272,27 +271,29 @@ export class Scene {
     this.markers.clear();
     this.stage.renderer.domElement.style.cursor = '';
     if (!choice || !this.view) return;
+    // All markers look the same, so they share their shapes.
+    const marker = new THREE.Group();
+    const add = (geometry: THREE.BufferGeometry, material: THREE.Material, y: number) => {
+      const m = new THREE.Mesh(geometry, material);
+      m.position.y = y;
+      marker.add(m);
+    };
+    if (choice.kind === 'corner') {
+      const r = choice.piece === 'town' ? 0.3 : 0.125;
+      const inner = choice.piece === 'town' ? 0.24 : 0;
+      const ring = (a: number, b: number) => turned([[a, 0], [b, 0], [b, 0.012], [a, 0.012]], 32);
+      add(ring(inner ? inner - 0.02 : 0, r + 0.024), this.markerEdge, 0.034);
+      add(ring(inner, r), this.markerLook, 0.05);
+    } else if (choice.kind === 'edge') {
+      add(roundedBox(0.6, 0.012, 0.13, 0.004), this.markerEdge, 0.03);
+      add(roundedBox(0.56, 0.012, 0.09, 0.004), this.markerLook, 0.046);
+    } else {
+      const outline = roundedPolygon(hexagon(0.9), 0.13);
+      outline.holes.push(new THREE.Path(roundedPolygon(hexagon(0.82), 0.12).getPoints(6)));
+      add(slab(outline, 0.012, 0.002, 1), this.markerLook, TOP + 0.01);
+    }
     for (const id of choice.ids) {
-      const g = new THREE.Group();
-      const add = (geometry: THREE.BufferGeometry, material: THREE.Material, y: number) => {
-        const m = new THREE.Mesh(geometry, material);
-        m.position.y = y;
-        g.add(m);
-      };
-      if (choice.kind === 'corner') {
-        const r = choice.piece === 'town' ? 0.3 : 0.125;
-        const inner = choice.piece === 'town' ? 0.24 : 0;
-        const ring = (a: number, b: number) => turned([[a, 0], [b, 0], [b, 0.012], [a, 0.012]], 32);
-        add(ring(inner ? inner - 0.02 : 0, r + 0.024), this.markerEdge, 0.034);
-        add(ring(inner, r), this.markerLook, 0.05);
-      } else if (choice.kind === 'edge') {
-        add(roundedBox(0.6, 0.012, 0.13, 0.004), this.markerEdge, 0.03);
-        add(roundedBox(0.56, 0.012, 0.09, 0.004), this.markerLook, 0.046);
-      } else {
-        const outline = roundedPolygon(hexagon(0.9), 0.13);
-        outline.holes.push(new THREE.Path(roundedPolygon(hexagon(0.82), 0.12).getPoints(6)));
-        add(slab(outline, 0.012, 0.002, 1), this.markerLook, TOP + 0.01);
-      }
+      const g = marker.clone();
       this.place(g, choice.kind, id);
       if (choice.kind === 'tile') g.position.y = 0;
       if (choice.kind === 'corner') g.scale.setScalar(1);
@@ -326,7 +327,7 @@ export class Scene {
     this.stage.renderer.domElement.style.cursor = id === null ? '' : 'pointer';
     choice?.onPreview?.(id);
     if (id === null || !choice) return;
-    const ghost = choice.piece === 'fog' ? fogBank() : this.model(choice.piece, choice.colour).clone();
+    const ghost = (choice.piece === 'fog' ? this.fog! : this.model(choice.piece, choice.colour)).clone();
     ghost.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
       o.material = this.ghostLook;

@@ -1,6 +1,6 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { RESOURCES, type Resource } from '../shared/board.ts';
-import { total, type Card, type Hand } from '../shared/game.ts';
+import { type Card, type Hand } from '../shared/game.ts';
 import { ICONS } from '../render/icons.ts';
 import { PLAYER_COLOURS, RESOURCE_COLOUR } from '../render/palette.ts';
 import { useWords } from './words.ts';
@@ -53,7 +53,7 @@ export function Price({ cost, have }: { cost: Hand; have: Hand }) {
 }
 
 const PATHS = {
-  pause: 'M6 4h4v16H6zM14 4h4v16h-4z', play: 'M7 4l13 8-13 8z', close: 'M5 6.400 6.400 5 12 10.600 17.600 5 19 6.400 13.400 12 19 17.600 17.600 19 12 13.400 6.400 19 5 17.600 10.600 12z',
+  pause: 'M6 4h4v16H6zM14 4h4v16h-4z', close: 'M5 6.400 6.400 5 12 10.600 17.600 5 19 6.400 13.400 12 19 17.600 17.600 19 12 13.400 6.400 19 5 17.600 10.600 12z',
   menu: 'M4 6h16v2.400H4zM4 10.800h16v2.400H4zM4 15.600h16V18H4z', sound: 'M4 9v6h4l5 4V5L8 9zM15.500 8.500v7a4 4 0 0 0 0-7zM15.500 4.500v2a6 6 0 0 1 0 11v2a8 8 0 0 0 0-15z',
   mute: 'M4 9v6h4l5 4V5L8 9zM16 9.400 17.400 8 19.500 10.100 21.600 8 23 9.400 20.900 11.500 23 13.600 21.600 15 19.500 12.900 17.400 15 16 13.600 18.100 11.500z',
   view: 'M12 2 21 7v10l-9 5-9-5V7zm0 2.400L6.200 7.600 12 10.900l5.800-3.300z', help: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m-1.200 15.500h2.400V20h-2.400zM12 5.500c2.500 0 4.200 1.500 4.200 3.700 0 2.600-2.900 3-2.900 5.200v1.100h-2.500v-1.400c0-3 2.800-3.200 2.800-4.900 0-.8-.6-1.400-1.600-1.400s-1.700.7-1.700 1.800H7.800c0-2.500 1.800-4.100 4.200-4.100',
@@ -65,7 +65,7 @@ const PATHS = {
   builders: 'M3 17h18v3H3zM5 13h14v2.500H5zM11 3h2v3h4l-1 5H8L7 6h4z', harvest: 'M12 2c2 2 2 5 0 7-2-2-2-5 0-7M11 22V10h2v12zM14 14c0-3 2-5 5-5 0 3-2 5-5 5M10 14c0-3-2-5-5-5 0 3 2 5 5 5', levy: 'M9 2h6l-1.500 4h-3zM8.500 7h7c3 3 5 6 5 9.500 0 3-2 5-5 5h-7c-3 0-5-2-5-5 0-3.500 2-6.500 5-9.500',
   landmark: 'M12 1.500 15 8l7 .8-5.200 4.800L18.200 21 12 17.300 5.800 21l1.400-7.400L2 8.800 9 8z',
 };
-export type IconName = keyof typeof PATHS;
+type IconName = keyof typeof PATHS;
 export const Icon = ({ name, size = 20 }: { name: IconName; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={PATHS[name]} /></svg>
 );
@@ -93,29 +93,35 @@ export function Stepper({ value, max, onChange, note, idle }: { value: Hand; max
     </div>
   );
 }
-export const amount = total;
 
 export function Sheet({ title, onClose, children, wide }: { title: ReactNode; onClose?: () => void; children: ReactNode; wide?: boolean }) {
   const w = useWords();
   const box = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
+  const id = useId();
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     if (!box.current?.contains(before)) box.current?.focus();
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close.current?.();
     };
+    // Tab must not reach the buttons behind.
+    const keep = (e: FocusEvent) => {
+      if (!(e.target as Element).closest('[role=dialog]')) box.current?.focus();
+    };
     addEventListener('keydown', key);
+    addEventListener('focusin', keep);
     return () => {
       removeEventListener('keydown', key);
+      removeEventListener('focusin', keep);
       before?.focus?.();
     };
   }, []);
   return (
     <div className="veil" onPointerDown={(e) => e.target === e.currentTarget && onClose?.()}>
-      <div className={`sheet${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined} tabIndex={-1} ref={box}>
-        <header><h2>{title}</h2>{onClose && <button className="plain" onClick={onClose} aria-label={w.close}><Icon name="close" /></button>}</header>
+      <div className={`sheet${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1} ref={box}>
+        <header><h2 id={id}>{title}</h2>{onClose && <button className="plain" onClick={onClose} aria-label={w.close}><Icon name="close" /></button>}</header>
         {children}
       </div>
     </div>

@@ -33,11 +33,7 @@ export function Backdrop() {
     });
     return () => {
       off = true;
-      if (!stage) return;
-      stage.renderer.setAnimationLoop(null);
-      stage.clear();
-      stage.renderer.dispose();
-      stage.renderer.domElement.remove();
+      stage?.destroy();
     };
   }, []);
   return <div className="backdrop" ref={host} />;

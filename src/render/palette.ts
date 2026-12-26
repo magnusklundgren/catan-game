@@ -8,7 +8,7 @@ export const C = {
   clay: '#b5654a', clayRim: '#ca8063', pit: ['#8c3b2a', '#96432f', '#833526'], yard: '#dcae8c', kiln: '#f0dcc0', brick: ['#b8492c', '#c8573a', '#a83f27'],
   rock: '#8793a5', basalt: ['#66738a', '#73819a', '#8391a8', '#94a1b6'], moss: '#93b07a',
   cream: '#fdf6e8', ink: '#2c3444', hot: '#d5402f', wood: '#c9986a', woodDark: '#9c6f4a', white: '#ffffff',
-  fog: ['#4f4c7d', '#a9a5cf'], glow: '#ffd873',
+  fog: ['#4f4c7d', '#a9a5cf'],
 } as const;
 
 export const RESOURCE_COLOUR: Record<Resource, string> = {

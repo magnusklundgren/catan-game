@@ -107,7 +107,7 @@ function useAgo(since: number, drift: number): string {
 
 const NARROW = '(max-width: 820px)';
 /** No room beside the island, so your cards go above your goods. */
-const SNUG = '(max-width: 1280px) and (min-height: 561px)';
+const SNUG = '(max-width: 820px), (max-width: 1280px) and (min-height: 561px)';
 const useMedia = (query: string) => useSyncExternalStore(useCallback((changed: () => void) => {
   const m = matchMedia(query);
   m.addEventListener('change', changed);
@@ -218,7 +218,7 @@ export function TableScreen({ room, connection, toggle }: { room: RoomView; conn
   const [scene, setScene] = useState<Scene | null>(null);
   const [mode, setMode] = useState<Mode>(null);
   const [panel, setPanel] = useState<Panel>(null);
-  const [notice, setNotice] = useState<{ text: string; good?: boolean } | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [above, setAbove] = useState(false);
   const [muted, mute] = useState(isMuted);
   const [preview, setPreview] = useState(false);
@@ -260,23 +260,22 @@ export function TableScreen({ room, connection, toggle }: { room: RoomView; conn
     const watch = new ResizeObserver(fit);
     for (const e of [top.current, side.current, tray.current, stageHost.current]) if (e) watch.observe(e);
     return () => watch.disconnect();
-  }, [scene, !!game, above, game?.look]);
+  }, [scene, !!game, above, game?.look, !!game?.mine]);
   useEffect(() => {
     if (scene) scene.stage.resting = paused;
     if (scene && game) play(paused ? 'pause' : 'resume');
   }, [scene, paused]);
 
-  const say = useCallback((text: string, good = false) => setNotice({ text, good }), []);
   useEffect(() => {
     if (!notice) return;
-    const t = setTimeout(() => setNotice(null), notice.good ? 3800 : 2800);
+    const t = setTimeout(() => setNotice(null), 2800);
     return () => clearTimeout(t);
   }, [notice]);
   const send = useCallback(async (c: Command) => {
     const error = await connection.send(c);
-    if (error) say(w.errors[error] ?? w.errors.other);
+    if (error) setNotice(w.errors[error] ?? w.errors.other);
     return error;
-  }, [connection.send, w, say]);
+  }, [connection.send, w]);
   const act = useCallback(async (action: Action) => {
     setPending(true);
     const error = await send({ type: 'act', action });
@@ -352,7 +351,7 @@ export function TableScreen({ room, connection, toggle }: { room: RoomView; conn
     if (!game || me === null || !can(b)) return;
     if (b === 'card') return void act({ type: 'buy' });
     const spots = { road: () => roadSpots(game, me), cabin: () => cabinSpots(game, me), town: () => townSpots(game, me) }[b]();
-    if (!spots.length) return say(w.s.nowhere);
+    if (!spots.length) return setNotice(w.s.nowhere);
     setPanel(null);
     setMode(mode === b ? null : b);
   };
@@ -393,10 +392,9 @@ export function TableScreen({ room, connection, toggle }: { room: RoomView; conn
     const s = w.s;
     if (phase === 'over') return { title: s.over, text: '' };
     if (!myTurn) {
-      const first = waitingFor(game)[0];
       const title = me === null ? s.watching : s.turnOf(who(game.active));
       const names = waitingFor(game).map(who).join(', ');
-      return { title, text: phase === 'discard' ? s.discardOf(names) : phase === 'extra' ? s.extraOf(names) : first !== game.active || me === null ? s.turnOf(names) : '' };
+      return { title, text: phase === 'discard' ? s.discardOf(names) : phase === 'extra' ? s.extraOf(names) : me === null ? s.turnOf(names) : '' };
     }
     if (preview) return { title: s.yourTurn, text: s.tapAgain };
     const text = {
@@ -439,12 +437,12 @@ export function TableScreen({ room, connection, toggle }: { room: RoomView; conn
           </aside>
 
           <section className="bottom">
-            {notice && <p className={`toast${notice.good ? ' good' : ''}`} role="status">{notice.text}</p>}
+            {notice && <p className="toast" role="status">{notice}</p>}
             {narrow && dealing}
             <div className={`status${myTurn ? ' mine' : ''}`} role="status">
               {!(narrow && mode) && <b>{title}</b>}{text && <span>{text}</span>}
               {mode && <button className="quiet small" onClick={() => setMode(null)}>{w.cancel}</button>}
-              {time !== null && phase !== 'over' && <span className={`clock${time < 10_000 ? ' low' : ''}`}>{Math.floor(time / 60_000)}:{String(Math.floor(time / 1000) % 60).padStart(2, '0')}</span>}
+              {time !== null && phase !== 'over' && <span role="timer" className={`clock${time < 10_000 ? ' low' : ''}`}>{Math.floor(time / 60_000)}:{String(Math.floor(time / 1000) % 60).padStart(2, '0')}</span>}
             </div>
             {room.me?.reclaim != null && <button className="primary big" onClick={() => void send({ type: 'reclaim' })}>{w.reclaim}</button>}
             {phase === 'over' && panel !== 'result' && <button className="primary big" onClick={() => setPanel('result')}>{w.showResult}</button>}

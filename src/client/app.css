@@ -1,5 +1,5 @@
 :root {
-  --ink: #22303d; --soft: #566878; --panel: #fffffff2; --line: #22303d1f; --accent: #1b7488; --accent-dark: #145c6c; --warm: #fdf6e8; --bad: #b93526; --good: #26734d; --gold: #a86f00;
+  --ink: #22303d; --soft: #566878; --panel: #fffffff2; --line: #22303d1f; --accent: #1b7488; --accent-dark: #145c6c; --warm: #fdf6e8; --bad: #b93526; --good: #26734d; --gold: #966300;
   --shadow: 0 8px 28px #0f364633; --r: 14px;
 }
 * { box-sizing: border-box; }
@@ -76,7 +76,7 @@ input[type=checkbox]:checked { background: var(--accent); } input[type=checkbox]
 .bottom { position: absolute; left: 12px; right: 316px; bottom: 12px; display: grid; justify-items: center; gap: 8px; pointer-events: none !important; } .bottom > * { pointer-events: auto; max-width: 100%; }
 .status { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 5px 16px; border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); }
 .status.mine { background: var(--ink); color: #fff; } .status.mine .quiet { background: #ffffff2b; } .clock { font-variant-numeric: tabular-nums; font-weight: 700; } .clock.low { color: var(--bad); } .status.mine .clock.low { color: #ffab9e; }
-.toast { padding: 9px 16px; border-radius: 11px; background: var(--bad); color: #fff; font-weight: 600; animation: rise .2s; } .toast.good { background: var(--good); }
+.toast { padding: 9px 16px; border-radius: 11px; background: var(--bad); color: #fff; font-weight: 600; animation: rise .2s; }
 .tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .box { padding: 7px 9px 9px; border-radius: 18px; background: var(--panel); box-shadow: var(--shadow); } .box h3, .my-cards h3 { font-size: 13px; font-weight: 650; color: var(--soft); margin: 0 3px 5px; }
 .have { background: #fdf3dcf7; }
@@ -85,7 +85,7 @@ input[type=checkbox]:checked { background: var(--accent); } input[type=checkbox]
 .good > b { position: absolute; top: 0; right: 2px; min-width: 24px; height: 24px; padding: 0 5px; display: grid; place-items: center; border-radius: 12px; background: var(--ink); color: #fff; font-size: 15px; animation: pop .3s; }
 .good.none .goods-icon { opacity: .3; } .good.none > b { background: transparent; color: var(--soft); animation: none; } .good.none small { color: var(--soft); }
 .my-cards { position: absolute; left: 12px; top: 68px; width: 178px; padding: 8px; border-radius: 18px; background: var(--panel); box-shadow: var(--shadow); } .my-cards > div { display: grid; gap: 5px; }
-.lookout { --card: #6a5fb0; } .builders { --card: #a35a34; } .harvest { --card: #a57300; } .levy { --card: #26734d; } .landmark { --card: #b93526; }
+.lookout { --card: #6a5fb0; } .builders { --card: #a35a34; } .harvest { --card: #966300; } .levy { --card: #26734d; } .landmark { --card: #b93526; }
 .own { display: flex; align-items: center; gap: 9px; width: 100%; padding: 4px; text-align: left; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.500px var(--line); animation: rise .3s; } .own:hover { background: #f1f5f6; } .own.ready { box-shadow: inset 0 0 0 2.500px var(--card); }
 .face { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 44px; border-radius: 8px; background: var(--card); color: #fff; } .face i { position: absolute; right: -5px; top: -5px; min-width: 20px; height: 20px; display: grid; place-items: center; border-radius: 10px; background: var(--ink); font: 700 12.500px/1 "Outfit Variable"; }
 .what { min-width: 0; display: grid; line-height: 1.250; } .what b { font-weight: 650; font-size: 14.500px; } .own.ready small { color: var(--card); font-weight: 650; }
@@ -122,7 +122,7 @@ input[type=checkbox]:checked { background: var(--accent); } input[type=checkbox]
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 @media (max-width: 1180px) and (min-width: 821px) { .side { width: 230px; } .topbar, .bottom { right: 254px; } .players .facts { gap: 8px; } .build { width: 62px; } .good { width: 46px; } .goods-row { gap: 4px; } .build.roll { width: 137px; } :is(.n5, .n6) .facts > span:nth-child(n+3):not(.award) { display: none; } }
-@media (max-width: 1280px) and (min-height: 561px) {
+@media (max-width: 820px), (max-width: 1280px) and (min-height: 561px) {
   .my-cards { position: static; width: auto; max-width: 100%; } .my-cards > div { display: flex; }
 }
 @media (max-width: 820px) {

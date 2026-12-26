@@ -7,7 +7,7 @@ import { Builder, hexagon, roundedPolygon, slab } from '../render/builder.ts';
 import { Dice } from '../render/dice.ts';
 import { MATTE } from '../render/material.ts';
 import { C, PLAYER_COLOURS } from '../render/palette.ts';
-import { cabin, fogBank, FONT, goods, harbourModel, numberToken, road, town } from '../render/pieces.ts';
+import { cabin, chances, fogBank, FONT, goods, harbourModel, numberToken, road, town } from '../render/pieces.ts';
 import { sea, SEA_LEVEL } from '../render/sea.ts';
 import { Stage } from '../render/stage.ts';
 import { tileGeometry, TOP } from '../render/tiles.ts';
@@ -74,7 +74,7 @@ function settle(board: Board, players: number): THREE.Group {
   const homes = new Map<number, number>();
   const paths = new Map<number, number>();
   const free = (c: number) => !homes.has(c) && board.corners[c].neighbours.every((n) => !homes.has(n));
-  const worth = (c: number) => board.corners[c].tiles.reduce((sum, t) => sum + (board.tiles[t].number ? 6 - Math.abs(7 - board.tiles[t].number!) : 0), 0);
+  const worth = (c: number) => board.corners[c].tiles.reduce((sum, t) => sum + (board.tiles[t].number ? chances(board.tiles[t].number!) : 0), 0);
   const starts = Array.from({ length: players }, (_, p) => p);
   for (const p of [...starts, ...starts.toReversed()]) {
     const best = board.corners.map((_, c) => c).filter(free).sort((a, b) => worth(b) - worth(a) + (random() - 0.5) * 0.1)[0];
@@ -246,4 +246,4 @@ function draw() {
 
 show();
 const shownAt = stage.time.value;
-Object.assign(window, { sheepville: { stage, settled: () => !drops.length && stage.time.value - shownAt > 1.2, info: () => ({ ...stage.renderer.info.render, fps: Math.round(stage.fps) }), roll: (a: number, b: number) => dice?.roll(a, b, stage.time.value) } });
+Object.assign(window, { sheepville: { stage, settled: () => !drops.length && stage.time.value - shownAt > 1.2, info: () => stage.renderer.info.render, roll: (a: number, b: number) => dice?.roll(a, b, stage.time.value) } });

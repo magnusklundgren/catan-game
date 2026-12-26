@@ -32,7 +32,6 @@ export function boardModel(board: Board, seed: number): THREE.Group {
     const mesh = new THREE.Mesh(tileGeometry(tile.terrain, seed * 101 + i), MATTE);
     mesh.position.set(tile.x, 0, tile.z);
     mesh.castShadow = mesh.receiveShadow = true;
-    mesh.userData.tile = i;
     group.add(mesh);
     if (tile.number) {
       const token = numberToken(tile.number);

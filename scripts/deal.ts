@@ -35,7 +35,7 @@ const state: RoomState = {
 };
 writeFileSync(join(dataDir, 'rooms', 'dealdeal.json'), JSON.stringify(state));
 const start = async () => {
-  const app = await createServer({ dataDir, distDir: 'dist' } as Parameters<typeof createServer>[0]);
+  const app = await createServer({ dataDir, distDir: 'dist' });
   await app.listen(5195, 'localhost');
   return app;
 };

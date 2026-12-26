@@ -37,9 +37,10 @@ export function Invite() {
   const link = location.origin + location.pathname;
   const field = useRef<HTMLInputElement>(null);
   const copy = async () => {
-    // Browsers only offer the clipboard on https and localhost, so fall back to the old way at home.
-    if (navigator.clipboard) await navigator.clipboard.writeText(link).catch(() => {});
-    else {
+    // Browsers only offer the clipboard on https and localhost, and may refuse it, so fall back to the old way at home.
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
       field.current?.select();
       document.execCommand('copy');
     }

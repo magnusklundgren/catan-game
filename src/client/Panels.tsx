@@ -25,7 +25,7 @@ function Composer({ game, start, action, cap }: { game: View; start?: { give: Ha
 }
 
 /** Can the bank do this in one or more swaps? Returns the swaps. */
-export function bankSwaps(game: View, give: Hand, get: Hand): Action[] | null {
+function bankSwaps(game: View, give: Hand, get: Hand): Action[] | null {
   const rate = rates(game, game.me!);
   const paid = RESOURCES.flatMap((r) => (give[r] % rate[r] ? [null] : Array<typeof r>(give[r] / rate[r]).fill(r)));
   const wanted = RESOURCES.flatMap((r) => Array<typeof r>(get[r]).fill(r));
@@ -96,7 +96,7 @@ export function OfferPanel({ game, room, act, busy }: { game: View; room: RoomVi
                 <span className="swap small"><Goods hand={counter.give} size={20} /> {w.t.for} <Goods hand={counter.want} size={20} /></span>
                 {mine && <button className="primary small" disabled={busy || !covers(game.mine!.hand, counter.want)} onClick={() => void act({ type: 'deal', offer: counter.id, with: s })}>{w.t.accept}</button>}
               </> : mine && reply === 'yes'
-                ? <button className="primary small" disabled={busy} onClick={() => void act({ type: 'deal', offer: main.id, with: s })}>{w.t.tradeWith(name(s))}</button>
+                ? <button className="primary small" disabled={busy || !covers(game.mine!.hand, main.give)} onClick={() => void act({ type: 'deal', offer: main.id, with: s })}>{w.t.tradeWith(name(s))}</button>
                 : <em>{reply === 'yes' ? w.t.yes : reply === 'no' ? w.t.no : w.t.thinking}</em>}
             </li>
           );

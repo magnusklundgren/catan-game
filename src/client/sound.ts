@@ -11,7 +11,7 @@ export function setMuted(value: boolean) {
 for (const type of ['pointerdown', 'keydown']) {
   addEventListener(type, () => {
     context ??= new AudioContext();
-    if (context.state === 'suspended') void context.resume();
+    if (context.state !== 'running') void context.resume();
   }, { passive: true });
 }
 
@@ -67,7 +67,7 @@ const sounds = {
   resume: (c: AudioContext, t: number) => [392, 523].forEach((hz, i) => tone(c, t + i * 0.15, hz, 0.4, 0.08)),
   win: (c: AudioContext, t: number) => [523, 659, 784, 1047, 784, 1047].forEach((hz, i) => tone(c, t + i * 0.13, hz, 0.5, 0.09, 'triangle')),
 };
-export type Sound = keyof typeof sounds;
+type Sound = keyof typeof sounds;
 export function play(name: Sound) {
   if (!muted && context?.state === 'running') sounds[name](context, context.currentTime + 0.01);
 }
