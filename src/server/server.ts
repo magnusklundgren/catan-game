@@ -108,7 +108,13 @@ export async function createServer(options: ServerOptions) {
       created = created.filter((t) => t > Date.now() - 3_600_000);
       if (created.length >= ROOMS_PER_HOUR) return json(429, { error: 'too-many' });
       created.push(Date.now());
-      return json(200, { code: rooms.create().code });
+      try {
+        return json(200, { code: rooms.create().code });
+      } catch (error) {
+        // A full disk must not take down the games already being played.
+        log('Could not save a new room.', error);
+        return json(500, { error: 'bug' });
+      }
     }
     site(req, res, () => {
       res.writeHead(404);

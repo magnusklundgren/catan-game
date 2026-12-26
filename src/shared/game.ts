@@ -135,7 +135,7 @@ export type Action =
   | { type: 'end' };
 
 export class Reject extends Error {}
-function must(ok: unknown, code: string): asserts ok {
+export function must(ok: unknown, code: string): asserts ok {
   if (!ok) throw new Reject(code);
 }
 
@@ -225,7 +225,7 @@ export function roadLength(t: Map, seat: number): number {
 }
 
 /** How many of each kind the bank wants for one of another. */
-export function rates(t: Map & Pick<Table, 'board'>, seat: number): Hand {
+export function rates(t: Map, seat: number): Hand {
   const r = hand({ timber: 4, barley: 4, wool: 4, clay: 4, stone: 4 });
   for (const h of t.board.harbours) {
     if (!t.board.edges[h.edge].corners.some((c) => t.homes[c]?.seat === seat)) continue;
@@ -254,12 +254,11 @@ export function waitingFor(t: Table): number[] {
   if (t.phase === 'extra') return t.extra.slice(0, 1);
   return [t.active];
 }
-const piecesLeft = (t: Map, seat: number) => {
+export const piecesLeft = (t: Map, seat: number) => {
   const homes = homesOf(t, seat);
   const towns = homes.filter(([, h]) => h.town).length;
   return { road: PIECES.road - roadsOf(t, seat).length, cabin: PIECES.cabin - (homes.length - towns), town: PIECES.town - towns };
 };
-export { piecesLeft };
 
 /* ------------------------------------------------------------------- setup */
 

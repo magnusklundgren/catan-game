@@ -1,6 +1,6 @@
 import { createHash, randomInt, randomUUID } from 'node:crypto';
 import { botAction, botReply, forcedAction, LEVELS, type Level } from '../shared/bot.ts';
-import { act, newGame, Reject, viewOf, waitingFor, type Action, type Game } from '../shared/game.ts';
+import { act, must, newGame, Reject, viewOf, waitingFor, type Action, type Game } from '../shared/game.ts';
 import {
   MAX_NAME, MAX_SEATS, MIN_SEATS, PACE, TARGETS, type Command, type RoomView, type Settings,
 } from '../shared/protocol.ts';
@@ -47,9 +47,6 @@ export function freshRoom(code: string): RoomState {
     version: 1, code, stage: 'lobby', host: null, members: [], seats: [],
     settings: { pace: 'off', friendly: true, target: 10 }, game: null, pause: null, clock: null,
   };
-}
-function must(ok: unknown, code: string): asserts ok {
-  if (!ok) throw new Reject(code);
 }
 
 export interface RoomOptions {
@@ -233,7 +230,7 @@ export class Room {
           must(s.pause, 'not-now');
           must(seat >= 0, 'no-seat');
           if (!s.pause.ready.includes(seat)) s.pause.ready.push(seat);
-          if (s.seats.every((x, i) => x.bot || s.pause!.ready.includes(i))) this.resume(s);
+          this.recheck(s);
           break;
         }
         case 'resume':
@@ -276,9 +273,12 @@ export class Room {
           // Everyone gets their own seat back for the next game.
           const taken = new Set<string>();
           for (const x of s.seats) {
-            if (!x.owner || taken.has(x.owner)) continue;
-            Object.assign(x, { bot: null, holder: x.owner });
-            taken.add(x.owner);
+            // A bot keeps its seat, and also takes any second seat a person was given along the way.
+            if (!x.owner || taken.has(x.owner)) Object.assign(x, { bot: x.bot ?? 'medium', holder: null, owner: null });
+            else {
+              Object.assign(x, { bot: null, holder: x.owner });
+              taken.add(x.owner);
+            }
           }
           break;
         }
@@ -325,7 +325,7 @@ export class Room {
     // Nobody should come back to a clock with two seconds on it.
     if (s.clock) s.clock.endsAt = Date.now() + (s.clock.leftMs = Math.max(s.clock.leftMs, Math.min(s.clock.totalMs, 15_000)));
   }
-  /** The last one missing may just have been replaced by a bot. */
+  /** Goes on once everyone is ready. The last one missing may just have been replaced by a bot. */
   private recheck(s: RoomState) {
     if (s.pause && s.pause.ready.length && s.seats.every((x, i) => x.bot || s.pause!.ready.includes(i))) this.resume(s);
   }

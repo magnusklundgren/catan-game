@@ -200,6 +200,20 @@ describe('seats', () => {
     ok(r, A, { type: 'give-bot', seat: 2, level: 'easy' });
     expect(r.view(A).pause).toBeNull();
   });
+  it('gives nobody two seats in the next game, even if they played two in this one', () => {
+    const r = open();
+    for (const [t, name] of [[A, 'Anna'], [B, 'Bo']]) {
+      r.connect(t);
+      ok(r, t, { type: 'join', name });
+    }
+    ok(r, A, { type: 'add-bot', level: 'easy' });
+    ok(r, A, { type: 'start' });
+    ok(r, A, { type: 'give-bot', seat: 1, level: 'easy' });
+    ok(r, A, { type: 'give-seat', seat: 2, member: r.view(B).me!.id });
+    ok(r, A, { type: 'lobby' });
+    expect(r.view(A).seats.map((s) => s.holder)).toEqual(['Anna', 'Bo', null]);
+    expect(r.view(A).seats[2].bot).not.toBeNull();
+  });
   it('lets someone else take over as host only when the host is gone', () => {
     const r = playing();
     expect(r.command(B, { type: 'become-host' })).toBe('host-here');

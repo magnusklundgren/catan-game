@@ -91,6 +91,17 @@ it('turns away other sites, unknown rooms and paths out of the data folder', asy
   const file = await (await fetch(`http://127.0.0.1:${port}/rooms/`)).text();
   expect(file).not.toContain('token');
 });
+it('stays up when a new room cannot be saved', async () => {
+  const rooms = path.join(dir, 'rooms');
+  fs.renameSync(rooms, `${rooms}-away`);
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/api/rooms`, { method: 'POST', headers: { 'x-sheepville': '1' } });
+    expect(res.status).toBe(500);
+  } finally {
+    fs.renameSync(`${rooms}-away`, rooms);
+  }
+  expect(await create()).toMatch(/^[a-z0-9]{8}$/);
+});
 it('cuts off someone who floods it', async () => {
   const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`);
   await new Promise((r) => ws.on('open', r));
